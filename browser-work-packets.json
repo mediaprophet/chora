@@ -399,8 +399,8 @@
         "cargo test -p wasm-host -p storage-redb -p host-keystore -p os-sandbox -p ipc-broker"
       ],
       "exit_gate": "WPT wasm + IndexedDB green; sanctuary_keychain + NIST ACVP PQC/ZK admission tests green; OS sandbox escape tests fail-closed",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-8-48fb655.json"
     },
     {
       "id": "WP-9",
