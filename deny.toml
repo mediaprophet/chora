@@ -1,0 +1,107 @@
+# Clean-Room Rust Browser cargo-deny policy (cargo-deny 0.22.3)
+# Fail-closed on MPL-2.0, GPL, LGPL, AGPL, OpenSSL-clause, and duplicate GPU stacks.
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "warn"
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "Unlicense",
+]
+
+# First-party clean-room workspace crates use CC-BY-NC-ND-4.0 (transitioning to Permissive Commons).
+# Scoped strictly by crate name so CC-BY-NC-ND-4.0 never leaks into third-party dependencies.
+exceptions = [
+    { crate = "browser-abi", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "host-capabilities", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "webidl-codegen", allow = ["CC-BY-NC-ND-4.0"] },
+]
+
+# Note for WP-7 / WP-8: when aws-lc-sys enters Cargo.lock, uncomment and pin its exact LICENSE hash:
+# [[licenses.clarify]]
+# crate = "aws-lc-sys"
+# expression = "Apache-2.0 AND BSD-3-Clause AND ISC AND MIT"
+# license-files = [{ path = "LICENSE", hash = 0x00000000 }]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+
+deny = [
+    # MPL-2.0 CSS / Style Stack
+    { crate = "stylo" },
+    { crate = "stylo_dom" },
+    { crate = "stylo_traits" },
+    { crate = "stylo_atoms" },
+    { crate = "stylo_derive" },
+    { crate = "stylo_malloc_size_of" },
+    { crate = "stylo_static_prefs" },
+    { crate = "selectors" },
+    { crate = "cssparser" },
+    { crate = "cssparser-color" },
+    { crate = "cssparser-macros" },
+    { crate = "lightningcss" },
+    # MPL-2.0 Compositor
+    { crate = "webrender" },
+    { crate = "webrender_api" },
+    # MPL-2.0 Media Crates
+    { crate = "symphonia" },
+    { crate = "symphonia-core" },
+    { crate = "mp4parse" },
+    # Legacy OpenSSL-clause Crypto
+    { crate = "ring" },
+    # MPL-2.0 JS / Servo Bindings
+    { crate = "mozjs" },
+    { crate = "mozjs_sys" },
+    { crate = "servo-script-bindings" },
+    # LGPL / GPL Media & WebView
+    { crate = "webkit2gtk" },
+    { crate = "gstreamer" },
+    { crate = "gstreamer-app" },
+    { crate = "gstreamer-audio" },
+    { crate = "gstreamer-base" },
+    { crate = "gstreamer-gl" },
+    { crate = "gstreamer-pbutils" },
+    { crate = "gstreamer-player" },
+    { crate = "gstreamer-sdp" },
+    { crate = "gstreamer-video" },
+    { crate = "gstreamer-webrtc" },
+    { crate = "ffmpeg-next" },
+    { crate = "ffmpeg-sys-next" },
+    # Unreviewed / Upstream GPU Collisions
+    { crate = "deno_webgpu" },
+    { crate = "wgpu" },
+    { crate = "wgpu-core" },
+    { crate = "wgpu-types" },
+    { crate = "wgpu-hal" },
+    { crate = "vello" },
+    { crate = "vello_shaders" },
+    # Duplicate / Legacy Numerics
+    { crate = "num" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

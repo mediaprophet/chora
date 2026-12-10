@@ -1,0 +1,20 @@
+# Build artifacts
+/target/
+**/target/
+
+# W3C / WHATWG specifications (shallow-cloned locally; revisions tracked in specs/w3c/PINNED_REVISIONS.md)
+/specs/w3c/*/
+!/specs/w3c/PINNED_REVISIONS.md
+
+# Conformance suites (shallow-cloned locally; revisions tracked in suites/PINNED_REVISIONS.md)
+/suites/wpt/
+/suites/test262/
+!/suites/PINNED_REVISIONS.md
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

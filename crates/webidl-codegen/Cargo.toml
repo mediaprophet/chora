@@ -1,0 +1,16 @@
+[package]
+name = "webidl-codegen"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room W3C WebIDL parser, IR normalizer, and V8 Oilpan (cppgc) wrapper generator"
+
+[dependencies]
+thiserror = "2.0"
+weedle2 = "5.0"
+
+[dev-dependencies]
+browser-abi = { path = "../browser-abi" }
+v8 = "158.1.0"
