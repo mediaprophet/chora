@@ -194,8 +194,8 @@
         "cargo test -p css-selectors"
       ],
       "exit_gate": "WPT css/selectors Slice 1-2 green; Bloom filter verified with zero false negatives; #![forbid(unsafe_code)]",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-2-5c34c16.json"
     },
     {
       "id": "WP-3",
@@ -214,7 +214,7 @@
         "cargo test -p css-cascade"
       ],
       "exit_gate": "WPT css-cascade, css-variables, and css-values suites green; #![forbid(unsafe_code)]",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     },
     {
