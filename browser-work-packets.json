@@ -121,8 +121,8 @@
         "Verify git log provenance report separates 100%-original standalone files"
       ],
       "exit_gate": "Black-box Markdown specs and WebIDL contracts emitted for all 7 Chora capabilities; Room 1 closed",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-0A-f27faa9.json"
     },
     {
       "id": "WP-0B",
