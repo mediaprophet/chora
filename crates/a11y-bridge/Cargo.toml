@@ -1,0 +1,14 @@
+[package]
+name = "a11y-bridge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room HTML5/WAI-ARIA accessibility tree bridge emitting accesskit::TreeUpdate"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+dom-core = { path = "../dom-core" }
+css-cascade = { path = "../css-cascade" }
+accesskit = "0.25.2"

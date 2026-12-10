@@ -36,7 +36,13 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
    - Every commit MUST pass `cargo deny check licenses bans advisories sources` (bans `stylo*`, `selectors`, `cssparser*`, `webrender*`, `lightningcss`, `symphonia*`, `mp4parse`, `ring`, `deno_webgpu`).
    - All clean-room crates MUST declare `#![forbid(unsafe_code)]` at crate root (explicit crate-level exemptions only for audited `os-sandbox` and FFI bridge modules, where every `unsafe` requires a `// SAFETY:` comment).
    - Third-party FFI crates (`v8`, `aws-lc-sys`) MUST be gated via `cargo vet`.
-5. **Atomic Task Prompt & Circuit-Breaker:**
+5. **Mandatory Reuse-First Gate (First-Party Ecosystem First, Permissive Second):**
+   - Before any worker writes **>300 net LoC** of standard spec, parser, demuxer, codec, renderer, crypto, licensing, sandbox, clipboard, or protocol logic, the WP Sub-Planner MUST check in strict priority order:
+     1. **Priority 1 — Existing First-Party Ecosystem Repos (`CC-BY-NC-ND-4.0`):** Audit `C:\github\qualiaDB`, `C:\github\etalon`, `C:\github\hypermedia-production`, `C:\github\Aether`, `C:\github\qap-compiler`, `C:\github\license`, and `C:\github\vibe-script` (never `C:\github\chora`). Reuse existing first-party crates/modules directly (adding explicit per-crate `exceptions` in `deny.toml` for those first-party `CC-BY-NC-ND-4.0` crates, never a blanket third-party allowance).
+     2. **Priority 2 — Vetted Permissive Crates (`MIT`/`Apache-2.0`/`BSD`/`ISC`/`Zlib`):** Only if no first-party crate covers the capability, adopt a vetted permissive crate verified with `cargo metadata` + `cargo deny check licenses bans advisories sources`.
+     3. **Priority 3 — Clean-Room Build:** Only when neither Priority 1 nor Priority 2 fits frozen `browser-abi` contracts.
+   - Prefer thin integration adapters + WPT conformance gap-filling over rewrites.
+6. **Atomic Task Prompt & Circuit-Breaker:**
    - Scope each prompt to a single W3C algorithm, 150–300 net LoC slice, or bounded WPT failure batch (~18 inner tool-call turns; 65K–110K active context window).
    - **`ΔWPT / MTok_out` Circuit-Breaker:** If a worker burns **>3 consecutive Atomic Task Prompts** without increasing passing WPT/unit assertions, **auto-halt** the worker and escalate to the WP Sub-Planner.
 
@@ -112,12 +118,12 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-5` — Zero-Copy GPU Compositor, Text, Vector PDF & A11y (Wave 1)
 - **Depends On:** `WP-0`, `WP-4`
 - **Owned Paths:** `crates/render-vello-etalon/`, `crates/text-parley/`, `crates/pdf-vello/`, `crates/a11y-bridge/`
-- **Reused Crates:** `etalon`, `etalon-core-remote`, `aether-native`, `parley`, `fontique`, `harfrust`, `hayro-interpret` (MSRV `1.92.0`), `pdf-writer`, `accesskit`
+- **Reused Crates:** `etalon`, `etalon-core-remote`, `aether-native`, `parley`, `fontique`, `harfrust`, `hayro-interpret` (`0.10.0`), `pdf-writer` (`0.15.0`), `accesskit`, `unicode-bidi` (`0.3.18`), `png` (`0.18.1`), `zune-jpeg` (`0.5.15`), `image-webp` (`0.2.5`), `gif` (`0.14.2`)
 - **Deliverables:**
   - Vello + Etalon display-list renderer with **zero-copy cross-process GPU texture handles** (`DXGI Shared Handle` / `DMA-BUF` / `IOSurface`) over `etalon-core-remote`.
   - Etalon WebGPU lifecycle compliance (per `WP-0A` black-box spec: device-ready, closed-device, async map-delivery, resource errors).
-  - Vector PDF rendering (`hayro-interpret` → Vello) + Print-to-PDF (`pdf-writer`) + `accesskit` OS accessibility tree.
-- **Budget:** ~22K LoC · 1 worker · 150–185 prompts · 255M–315M gross tokens
+  - Thin integration adapters for Vector PDF rendering (`hayro-interpret` → Vello), Print-to-PDF (`pdf-writer`), raster image decoding, and `accesskit` OS accessibility tree.
+- **Budget:** ~15K LoC *(reduced from 22K via permissive reuse)* · 1 worker · 100–125 prompts · 170M–213M gross tokens
 - **Verification:** Headless PNG pixel-diff suite + zero-copy frame-time benchmark + `accesskit` tree assertions + PDF round-trip tests.
 - **Exit Gate:** Zero CPU frame copies on composited tabs; visual pixel-diffs and accessibility assertions green.
 
@@ -128,7 +134,7 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 - **Owned Paths:** `crates/webnn-core/`, `crates/webnn-etalon/`, `crates/webnn-cpu/`
 - **Reused Crates:** `qualia-inference-kernel`, `qualia-core-db/{wgsl_forge,inference,tensor}`, `etalon`, `faer`/`gemm`
 - **Deliverables:** W3C WebNN DAG IR, operator fusion, static shape inference, `wgsl_forge` + Etalon WGSL compute backend, deterministic pure-Rust CPU SIMD fallback, zero-copy `.p64` weight-vault `MLTensor` sharing, and feature-gated DirectML/CoreML NPU adapters via Anvil.
-- **Budget:** ~25K LoC · 2 workers · 180–230 prompts · 306M–391M gross tokens
+- **Budget:** ~16K LoC *(reduced from 25K via direct `qualia-inference-kernel` / `wgsl_forge` / `faer` reuse)* · 2 workers · 115–145 prompts · 196M–247M gross tokens
 - **Verification:** WPT `webnn/conformance_tests` + `atol`/`rtol` numerical parity checks between Etalon WGSL and CPU SIMD.
 - **Exit Gate:** WPT WebNN conformance green on both Etalon GPU and deterministic CPU backends; `.p64` zero-copy load verified.
 
@@ -137,12 +143,12 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-7` — HTTP/3 Networking, Web Security Policy, WebRTC & Media Utility Process (Wave 2)
 - **Depends On:** `WP-0`
 - **Owned Paths:** `crates/net-http3/`, `crates/web-security-policy/`, `crates/rtc-bridge/`, `crates/media-utility/`, `crates/media-demux/`, `crates/webaudio/`
-- **Reused Crates:** `hyper`, `quinn`, `tungstenite`, `rustls` (`default-features = false`, `aws-lc-rs`), `webrtc-rs/rtc` (`default-features = false`), `qualia-audio` (HRTF), `qualia-peer`, `qualia-core-db/crypto/network`, `cpal`, `opus`, `rav1e`, `rav1d-safe`, `image`/`png`/`zune-jpeg`/`image-webp`/`gif`
+- **Reused Crates:** `hyper`, `quinn`, `tungstenite`, `rustls` (`default-features = false`, `aws-lc-rs`), `webrtc-rs/rtc` (`default-features = false`), `qualia-audio` (HRTF), `qualia-peer`, `qualia-core-db/crypto/network`, `cpal`, `opus`, `rav1e`, `rav1d-safe`, `iso-bmff` (`0.1.3`, MSRV `1.96` on installed `rustc 1.99.1`), `matroska-demuxer` (`0.8.1`), `webm-iterable` (`0.7.1`), `content-security-policy` (`0.9.0`), `cookie` (`0.18.3`), `cookie_store` (`0.22.1`), `psl` (`2.1.276`), `mime` (`0.3.18`), `encoding_rs` (`0.8.44`), `http-body-util` (`0.1.5`), `png` (`0.18.1`), `zune-jpeg` (`0.5.15`), `image-webp` (`0.2.5`), `gif` (`0.14.2`)
 - **Deliverables:**
-  - HTTP/1.1, HTTP/2, HTTP/3 (QUIC), WebTransport, WebSockets, PQ TLS 1.3 + host TLS control.
-  - `web-security-policy`: CSP Level 3, Trusted Types, COOP/COEP/CORP, Permissions-Policy, Mixed-Content blocking, CORS, CHIPS partitioned cookies.
-  - Isolated **Media Utility Process**: clean-room `media-demux` (ISOBMFF/WebM), safe AV1 (`rav1d-safe`), raster images, OS-native H.264/AAC decode (Media Foundation / VideoToolbox / VA-API / OpenH264), and WebAudio + HRTF ring buffers.
-- **Budget:** ~35K LoC · 2 workers · 255–320 prompts · 434M–544M gross tokens
+  - HTTP/1.1, HTTP/2, HTTP/3 (QUIC), WebTransport, WebSockets, PQ TLS 1.3 + host TLS control (`http-body-util`, `mime`, `encoding_rs`).
+  - Thin `web-security-policy` adapter over `content-security-policy`, `cookie`/`cookie_store`/`psl` (CHIPS), plus clean-room COOP/COEP/CORP, Trusted Types, Permissions-Policy, and Mixed-Content enforcement.
+  - Isolated **Media Utility Process**: `matroska-demuxer` + `webm-iterable` (WebM/MKV) + MP4 demuxer adapter, safe AV1 (`rav1d-safe`), raster images, OS-native H.264/AAC decode (Media Foundation / VideoToolbox / VA-API / OpenH264), and WebAudio + HRTF ring buffers.
+- **Budget:** ~18K LoC *(reduced from 35K via permissive reuse)* · 2 workers · 130–165 prompts · 221M–281M gross tokens
 - **Verification:** `webrtc-rs` `runtime-mock` virtual-clock tests + WPT `fetch`/`csp`/`coop`/`coep` + Media Utility sandbox crash-isolation tests.
 - **Exit Gate:** Full security policy & PQ TLS tests pass; WebRTC DataChannel loopback and isolated Media Utility decode green.
 
@@ -151,13 +157,13 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-8` — WASM, Storage, Host Keystore & OS Sandboxes (Wave 2)
 - **Depends On:** `WP-0`
 - **Owned Paths:** `crates/wasm-host/`, `crates/storage-redb/`, `crates/host-keystore/`, `crates/os-sandbox/`, `crates/ipc-broker/`
-- **Reused Crates:** `wasmtime`, `wasmi`, `redb`, `ipc-channel`, `aether-chora-bridge-protocol`, `qualia-core-db/{q42,crypto/{sanctuary_keychain,key_provider,threshold_pq,pq_sd,zk_pq,network}}`, `qap-format-core`
+- **Reused Crates:** `wasmtime`, `wasmi`, `redb`, `ipc-channel`, `landlock` (`0.4.8`), `seccompiler` (`0.5.0`), `windows-sys` (`0.61.2`), `aether-chora-bridge-protocol`, `qualia-core-db/{q42,crypto/{sanctuary_keychain,key_provider,threshold_pq,pq_sd,zk_pq,network}}`, `qap-format-core`
 - **Deliverables:**
   - Multi-tab pooling `wasmtime` host + `wasmi` micro-sandboxes.
   - Origin-scoped `IndexedDB`, `localStorage`, Cache API, OPFS (`redb`) + optional QualiaDB `.q42`/`.qar` Sanctuary hook.
-  - **Host Keystore (`host-keystore`)** backed by QualiaDB `sanctuary_keychain`, `key_provider`, M-of-N `threshold_pq`, `pq_sd`, and `zk_pq` STARKs, enforcing key-admission rules from `WP-0A`.
-  - **`os-sandbox`:** Windows AppContainer + Job Objects, Linux `seccomp-bpf` + `landlock`, macOS Seatbelt.
-- **Budget:** ~28K LoC · 2 workers · 205–255 prompts · 349M–434M gross tokens
+  - Thin **Host Keystore (`host-keystore`)** adapter over QualiaDB `sanctuary_keychain`, `key_provider`, M-of-N `threshold_pq`, `pq_sd`, and `zk_pq` STARKs, enforcing key-admission rules from `WP-0A`.
+  - **`os-sandbox`:** Windows AppContainer + Job Objects (`windows-sys`), Linux `seccompiler` + `landlock`, macOS Seatbelt.
+- **Budget:** ~15K LoC *(reduced from 28K via permissive sandbox & QualiaDB crypto reuse)* · 2 workers · 110–140 prompts · 187M–238M gross tokens
 - **Verification:** WPT `wasm` + `IndexedDB` + keystore admission & NIST ACVP PQC/ZK tests + adversarial sandbox escape-attempt tests.
 - **Exit Gate:** Sandbox escape suite passes fail-closed; Host Keystore handles all `SubtleCrypto` requests with zero private key exposure in tab processes.
 
@@ -166,12 +172,12 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-9` — V8 JS Runtime (`cppgc`) & Generated WebIDL Bindings (Wave 2)
 - **Depends On:** `WP-0`, `WP-4`, `WP-7`, `WP-8`
 - **Owned Paths:** `crates/js-v8-host/`, `crates/dom-v8-bindings/`
-- **Reused Crates:** `v8` (`crates.io` `v8` with `v8::cppgc`), `webidl-codegen`, vendored pure-data MIT helpers (`TextEncoder`, `Streams`, `URLPattern`, `structuredClone`), `etalon-core-remote`
+- **Reused Crates:** `v8` (`crates.io` `v8` with `v8::cppgc`), `webidl-codegen`, `encoding_rs` (`0.8.44`), `url`, `mime` (`0.3.18`), vendored pure-data MIT helpers (`Streams`, `URLPattern`, `structuredClone`), `etalon-core-remote`
 - **Deliverables:**
   - Per-origin `v8` isolate host with Oilpan (`v8::cppgc`) cross-heap DOM tracing (zero `JS → DOM → EventListener → JS` leaks).
   - Auto-generated WebIDL bindings (~200K+ LoC via `webidl-codegen`) + custom DOM behavior implementations (`EventTarget`, `Node`, `Element`, `Document`, `Window`, `ShadowRoot`, `MutationObserver`, `ResizeObserver`, `IntersectionObserver`, `Canvas2D`, `WebGPU` via `etalon-core-remote`).
   - Route `fetch`, `WebSocket`, `WebTransport`, `SubtleCrypto`, and `HostMessaging` exclusively over `HostCapabilities` IPC.
-- **Budget:** ~45K handwritten LoC *(+200K generated)* · 3 workers · 335–420 prompts · 570M–714M gross tokens
+- **Budget:** ~32K handwritten LoC *(reduced from 45K; +200K generated)* · 3 workers · 235–295 prompts · 400M–502M gross tokens
 - **Verification:** Test262 (via V8) + WPT `dom`, `html`, `events`, `webgpu` + SPA navigation GC/memory soak tests.
 - **Exit Gate:** Zero Oilpan GC leaks across 1,000-cycle SPA navigation soak; top-100 informational/dev sites run JS cleanly.
 
@@ -180,9 +186,9 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-10` — Extended Layout: IFC, Floats, Tables & Pagination (Wave 1 Slice 1 → Wave 2 Slice 2)
 - **Depends On:** `WP-0`, `WP-4`
 - **Owned Paths:** `crates/layout-floats-tables/`, `crates/layout-pagination/`
-- **Reused Crates:** `layout-fc`, `taffy`, `parley`, `icu4x`
-- **Deliverables:** Inline Formatting Contexts (IFC) mixed with blocks, CSS Floats (`left`/`right`/`clear`) with multi-level `ExclusionSpace`, HTML Tables (`auto`/`fixed`, `colspan`/`rowspan`, `border-collapse`), `position: sticky`, stacking contexts (`z-index`, `isolation`, `backdrop-filter`), vertical/RTL writing modes, and `@page` pagination.
-- **Budget:** ~39K LoC · 2 workers · 295–360 prompts · 502M–612M gross tokens
+- **Reused Crates:** `layout-fc`, `taffy`, `parley`, `icu4x`, `unicode-bidi` (`0.3.18`)
+- **Deliverables:** Inline Formatting Contexts (IFC) mixed with blocks, CSS Floats (`left`/`right`/`clear`) with multi-level `ExclusionSpace`, HTML Tables (`auto`/`fixed`, `colspan`/`rowspan`, `border-collapse`), `position: sticky`, stacking contexts (`z-index`, `isolation`, `backdrop-filter`), vertical/RTL writing modes (`unicode-bidi`), and `@page` pagination.
+- **Budget:** ~30K LoC *(reduced from 39K via `unicode-bidi`/`parley`/`taffy` reuse)* · 2 workers · 225–275 prompts · 383M–468M gross tokens
 - **Verification:** WPT `css/CSS2` (floats, tables, normal-flow IFC, stacking) + Print-to-PDF visual diffs.
 - **Exit Gate:** WPT CSS2 floats/tables/IFC suites green; zero rewrite of `layout-fc` root traits.
 
@@ -191,12 +197,12 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-11` — Aether Browser Shell, Forms/IME & Multi-Domain DevTools (Wave 3)
 - **Depends On:** `WP-4`, `WP-5`, `WP-9`
 - **Owned Paths:** `crates/browser-shell/`, `crates/forms-ime/`, `crates/devtools-cdp/`
-- **Reused Crates:** `aether-native`, `aether-qualia-host`, `aether-devtools`, `aether-router`
+- **Reused Crates:** `aether-native`, `aether-qualia-host`, `aether-devtools`, `aether-router`, `chromiumoxide_cdp` (`0.9.1`), `arboard` (`3.7.0`)
 - **Deliverables:**
   - Full User-Agent UI (tabs, omnibox, history, bookmarks, downloads, session restore, find-in-page, zoom, Reader Mode, per-site permission prompts).
-  - Native HTML Forms, Text Selection, Clipboard, Drag-and-Drop, and CJK/dead-key IME.
-  - CDP-compatible DevTools: DOM/CSS Inspector, V8 Debugger/Profiler, Network Waterfall, **Etalon GPU/WGSL Frame Inspector**, **WebNN Graph/Tensor Inspector**, and **QualiaDB N3/SPARQL Inspector**.
-- **Budget:** ~30K LoC · 2 workers · 220–275 prompts · 374M–468M gross tokens
+  - Native HTML Forms, Text Selection, Clipboard (`arboard`), Drag-and-Drop, and CJK/dead-key IME.
+  - CDP-compatible DevTools using generated `chromiumoxide_cdp` protocol types: DOM/CSS Inspector, V8 Debugger/Profiler, Network Waterfall, **Etalon GPU/WGSL Frame Inspector**, **WebNN Graph/Tensor Inspector**, and **QualiaDB N3/SPARQL Inspector**.
+- **Budget:** ~17K LoC *(reduced from 30K via `chromiumoxide_cdp` + `arboard` reuse)* · 2 workers · 125–155 prompts · 213M–264M gross tokens
 - **Verification:** End-to-end headless interaction suite (forms, IME, selection, clipboard, CDP breakpoints/inspectors).
 - **Exit Gate:** All interactive browser UX flows and CDP/Etalon/WebNN/Qualia DevTools panels pass E2E tests.
 
@@ -205,12 +211,12 @@ This runbook and `browser-work-packets.json` are designed to run in three modes:
 ### `WP-12` — Dual-Web Router, Qualia/Solid Bridge, Extensions & Isolated Compat Helper (Wave 2 Core → Wave 3 Polish)
 - **Depends On:** `WP-0`, `WP-7`, `WP-8`, `WP-9`
 - **Owned Paths:** `crates/protocol-router/`, `crates/qualia-web-bridge/`, `crates/compat-tab-helper/` (standalone opt-in binary)
-- **Reused Crates:** `aether-desktop` (in `compat-tab-helper` binary ONLY), `qualiaDB/crates/{vibe,qualia-solid-bridge,work-graph}`, `qap-compiler-engine`
+- **Reused Crates:** `aether-desktop` (in `compat-tab-helper` binary ONLY), `qualiaDB/crates/{vibe,qualia-solid-bridge,work-graph}`, `qap-compiler-engine`, `mime` (`0.3.18`), `cookie` (`0.18.3`), `url`
 - **Deliverables:**
   - Unified HTTP/3 + `qualia://` + `solid://` content router dispatching Old-Web pages to sandboxed V8 tabs and `.qap`/`.q42`/`.10d`/`.vibe` to native Aether + QualiaDB + Etalon viewports.
   - WebExtensions compatibility + QECP (`Ed25519 + ML-DSA-87`) signed `.qap` extensions with Sanctuary Staging Quarantine (`collect != activate`) and `.qar` rollback.
   - Standalone **`compat-tab-helper`** binary (opt-in Cargo feature) wrapping OS WebView over IPC so Linux LGPL `libwebkit2gtk` never links into the core browser binary.
-- **Budget:** ~34K LoC · 2 workers · 260–330 prompts · 442M–561M gross tokens
+- **Budget:** ~19K LoC *(reduced from 34K via direct `qap-compiler-engine`/`qualia-solid-bridge`/`vibe` wiring)* · 2 workers · 140–175 prompts · 238M–298M gross tokens
 - **Verification:** Dual-web routing tests + `.qap`/`.q42`/`.10d`/`VibeScript` E2E + `ldd`/binary linkage check proving zero LGPL in core browser binary.
 - **Exit Gate:** Seamless dual-web browsing; `.qap` quarantine/activation/rollback green; core binary 100% free of LGPL/MPL linkage.
 

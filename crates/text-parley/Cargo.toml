@@ -1,0 +1,17 @@
+[package]
+name = "text-parley"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room text shaping, UAX #9 bidi reordering, and font fallback via parley, fontique, harfrust, and unicode-bidi"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+layout-fc = { path = "../layout-fc" }
+parley = { version = "0.13.0", default-features = false, features = ["system"] }
+fontique = "0.13.0"
+harfrust = "0.15.0"
+unicode-bidi = "0.3.18"
+thiserror = "2.0"

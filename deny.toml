@@ -39,7 +39,89 @@ exceptions = [
     { crate = "dom-core", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "layout-fc", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "css-layout-bridge", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-5 Clean-Room Crates
+    { crate = "render-vello-etalon", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "text-parley", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "pdf-vello", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "a11y-bridge", allow = ["CC-BY-NC-ND-4.0"] },
+    # Etalon GPU Stack (C:/github/etalon)
+    { crate = "etalon", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-remote", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-remote-types", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-hal", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-types", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-sync", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-naga-bridge", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-deps-apple", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-deps-emscripten", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-deps-linux-android-bsd", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-deps-wasm", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-core-deps-windows", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "naga", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "naga-types", allow = ["CC-BY-NC-ND-4.0"] },
+    # Adopted hypermedia-production crates (C:/github/hypermedia-production)
+    { crate = "gpu-device-context", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "gpu-command-profiler", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "raster-blend-operators", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-compute-renderer", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-compute-shaders", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-cpu-render-adapter", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-gpu-render-adapter", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-hybrid-render-adapter", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-hybrid-renderer", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "vector-hybrid-shaders", allow = ["CC-BY-NC-ND-4.0"] },
 ]
+
+[[licenses.clarify]]
+crate = "gpu-device-context"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "gpu-command-profiler"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "raster-blend-operators"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-compute-renderer"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-compute-shaders"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-cpu-render-adapter"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-gpu-render-adapter"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-hybrid-render-adapter"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-hybrid-renderer"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "vector-hybrid-shaders"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
 
 # Note for WP-7 / WP-8: when aws-lc-sys enters Cargo.lock, uncomment and pin its exact LICENSE hash:
 # [[licenses.clarify]]

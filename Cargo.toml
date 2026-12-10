@@ -9,6 +9,10 @@ members = [
     "crates/dom-core",
     "crates/layout-fc",
     "crates/css-layout-bridge",
+    "crates/render-vello-etalon",
+    "crates/text-parley",
+    "crates/pdf-vello",
+    "crates/a11y-bridge",
 ]
 resolver = "2"
 
@@ -26,3 +30,19 @@ bitflags = { version = "2.9", features = ["serde"] }
 ciborium = "0.2.2"
 weedle2 = "5.0"
 v8 = "158.1.0"
+hashbrown = { version = "0.17", features = ["serde"] }
+
+[patch."https://github.com/mediaprophet/etalon.git"]
+naga = { path = "C:/github/etalon/naga" }
+naga-types = { path = "C:/github/etalon/naga-types" }
+etalon = { path = "C:/github/etalon/etalon" }
+etalon-hal = { path = "C:/github/etalon/etalon-hal" }
+etalon-core = { path = "C:/github/etalon/etalon-core" }
+etalon-types = { path = "C:/github/etalon/etalon-types" }
+etalon-sync = { path = "C:/github/etalon/etalon-sync" }
+etalon-naga-bridge = { path = "C:/github/etalon/etalon-naga-bridge" }
+etalon-core-deps-apple = { path = "C:/github/etalon/etalon-core/platform-deps/apple" }
+etalon-core-deps-emscripten = { path = "C:/github/etalon/etalon-core/platform-deps/emscripten" }
+etalon-core-deps-linux-android-bsd = { path = "C:/github/etalon/etalon-core/platform-deps/linux-android-bsd" }
+etalon-core-deps-wasm = { path = "C:/github/etalon/etalon-core/platform-deps/wasm" }
+etalon-core-deps-windows = { path = "C:/github/etalon/etalon-core/platform-deps/windows" }

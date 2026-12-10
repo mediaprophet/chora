@@ -1,0 +1,17 @@
+[package]
+name = "pdf-vello"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Vector PDF interpretation (hayro-interpret) and Print-to-PDF export (pdf-writer) for DisplayList and Vello scenes"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+hayro-interpret = "0.10.0"
+pdf-writer = "0.15.0"
+kurbo = "0.13.1"
+peniko = "0.6.1"
+vello = { package = "vector-compute-renderer", path = "C:/github/hypermedia-production/crates/vector-compute-renderer", default-features = false }
+thiserror = "2.0"
