@@ -1,0 +1,6 @@
+* {
+  @\aaa
+  --foo: { var(--x) } !important ;
+  unicode-range: U+0-10FFFF, u+4??;
+  width: 1.e2px;
+}

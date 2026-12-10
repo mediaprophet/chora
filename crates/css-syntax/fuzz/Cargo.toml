@@ -1,0 +1,19 @@
+[package]
+name = "css-syntax-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+css-syntax = { path = ".." }
+
+[[bin]]
+name = "fuzz_css_syntax"
+path = "fuzz_targets/fuzz_css_syntax.rs"
+doc = false

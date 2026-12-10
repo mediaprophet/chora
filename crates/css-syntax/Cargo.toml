@@ -1,0 +1,12 @@
+[package]
+name = "css-syntax"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room W3C CSS Syntax Module Level 3 tokenizer, parser, An+B, and serializer"
+
+[dependencies]
+
+[dev-dependencies]

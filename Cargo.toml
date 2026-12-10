@@ -3,6 +3,7 @@ members = [
     "crates/browser-abi",
     "crates/host-capabilities",
     "crates/webidl-codegen",
+    "crates/css-syntax",
 ]
 resolver = "2"
 
