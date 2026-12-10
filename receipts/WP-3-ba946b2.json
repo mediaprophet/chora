@@ -1,0 +1,32 @@
+{
+  "work_packet": "WP-3",
+  "commit_sha": "ba946b2",
+  "agent_role": "worktree-worker",
+  "judge_role": "tier-4-independent-gate-judge",
+  "model_id": "independent-gate-judge",
+  "wpt_pass_delta": 15,
+  "tests_passed": 149,
+  "tests_failed": 0,
+  "css_cascade_tests_passed": 50,
+  "css_cascade_unit_tests_passed": 35,
+  "css_cascade_wpt_cascade_tests_passed": 7,
+  "css_cascade_wpt_color_tests_passed": 3,
+  "css_cascade_wpt_media_supports_tests_passed": 3,
+  "css_cascade_wpt_values_vars_tests_passed": 2,
+  "cargo_deny_ok": true,
+  "cargo_vet_ok": true,
+  "two_room_wall_ok": true,
+  "forbid_unsafe_ok": true,
+  "zero_external_deps_ok": true,
+  "frozen_contracts_untouched_ok": true,
+  "fmt_ok": true,
+  "clippy_ok": true,
+  "deliverables": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "deny.toml",
+    "crates/css-cascade/"
+  ],
+  "audited_at": "2026-12-10T04:30:30Z",
+  "judge_verdict": "approved"
+}
