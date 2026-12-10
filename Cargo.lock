@@ -2906,6 +2906,7 @@ version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "82d07aafccd67af15d02512a6adf5896fbc5ed00f2e99b471d2efa14016db3db"
 dependencies = [
+ "core_maths",
  "icu_collections",
  "icu_locale_fallback",
  "icu_provider",
@@ -3266,6 +3267,45 @@ dependencies = [
  "browser-abi",
  "parley",
  "taffy",
+]
+
+[[package]]
+name = "layout-floats-tables"
+version = "0.1.0"
+dependencies = [
+ "browser-abi",
+ "css-cascade",
+ "css-selectors",
+ "css-syntax",
+ "dom-core",
+ "icu_properties",
+ "icu_segmenter",
+ "layout-fc",
+ "parley",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "taffy",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "layout-pagination"
+version = "0.1.0"
+dependencies = [
+ "browser-abi",
+ "css-cascade",
+ "css-selectors",
+ "css-syntax",
+ "dom-core",
+ "icu_properties",
+ "icu_segmenter",
+ "layout-fc",
+ "layout-floats-tables",
+ "parley",
+ "pdf-writer",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

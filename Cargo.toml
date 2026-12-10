@@ -9,6 +9,8 @@ members = [
     "crates/dom-core",
     "crates/layout-fc",
     "crates/css-layout-bridge",
+    "crates/layout-floats-tables",
+    "crates/layout-pagination",
     "crates/render-vello-etalon",
     "crates/text-parley",
     "crates/pdf-vello",

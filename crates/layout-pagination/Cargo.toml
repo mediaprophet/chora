@@ -1,0 +1,23 @@
+[package]
+name = "layout-pagination"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room CSS Paged Media (@page), CSS Fragmentation Level 3, multi-column balancing, Print-to-PDF export (pdf-writer 0.15.0), and RGBA8 visual diff harness"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+css-syntax = { path = "../css-syntax" }
+css-selectors = { path = "../css-selectors" }
+css-cascade = { path = "../css-cascade" }
+dom-core = { path = "../dom-core" }
+layout-fc = { path = "../layout-fc" }
+layout-floats-tables = { path = "../layout-floats-tables" }
+parley = { version = "0.13.0", default-features = false, features = ["system"] }
+icu_segmenter = "2.3.0"
+icu_properties = "2.3.0"
+pdf-writer = "0.15.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
