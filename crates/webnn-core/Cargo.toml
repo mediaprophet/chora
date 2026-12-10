@@ -1,0 +1,21 @@
+[package]
+name = "webnn-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Clean-room W3C WebNN IR, static shape/type validation, graph fusion, .p64 zero-copy bridge, and WPT oracle"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+etalon-inference-kernel = { path = "C:/github/etalon/crates/etalon-inference-kernel" }
+etalon-model = { path = "C:/github/etalon/crates/etalon-model", default-features = false, features = ["inference-model"] }
+etalon-tensor = { path = "C:/github/etalon/crates/etalon-tensor", default-features = false, features = ["std"] }
+half = { version = "2.7.1", default-features = false }
+bytemuck = { version = "1.25.2", features = ["derive"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+hashbrown = { workspace = true }

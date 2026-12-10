@@ -1,0 +1,34 @@
+[package]
+name = "webnn-etalon"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Clean-room Etalon WebGPU/WGSL-Forge WebNN GPU backend and optional DirectML/CoreML NPU adapters"
+
+[features]
+default = []
+directml = ["dep:etalon-inference"]
+coreml = ["dep:etalon-inference", "etalon-inference?/native-accelerate"]
+
+[dependencies]
+webnn-core = { path = "../webnn-core" }
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+etalon = { path = "C:/github/etalon/etalon", default-features = false, features = ["std", "wgsl", "noop", "vulkan", "dx12", "metal", "gles"] }
+etalon-types = { path = "C:/github/etalon/etalon-types", features = ["serde"] }
+etalon-wgsl-forge = { path = "C:/github/etalon/crates/etalon-wgsl-forge", default-features = false, features = ["std", "wgsl", "naga-validate"] }
+etalon-model = { path = "C:/github/etalon/crates/etalon-model", default-features = false, features = ["inference-model"] }
+etalon-tensor = { path = "C:/github/etalon/crates/etalon-tensor", default-features = false, features = ["std"] }
+etalon-inference = { path = "C:/github/etalon/crates/etalon-inference", optional = true, default-features = false, features = ["native-directml", "native-weights", "gpu-attention"] }
+naga = { path = "C:/github/etalon/naga", features = ["wgsl-in"] }
+blake3 = "1.5"
+bytemuck = { version = "1.25.2", features = ["derive"] }
+half = { version = "2.7.1", default-features = false }
+pollster = "0.4"
+hashbrown = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+webnn-cpu = { path = "../webnn-cpu" }

@@ -34,6 +34,9 @@ members = [
     "crates/forms-ime",
     "crates/browser-shell",
     "crates/devtools-cdp",
+    "crates/webnn-core",
+    "crates/webnn-cpu",
+    "crates/webnn-etalon",
 ]
 exclude = ["crates/compat-tab-helper/os-webview-bin"]
 resolver = "2"
@@ -69,3 +72,9 @@ etalon-core-deps-linux-android-bsd = { path = "C:/github/etalon/etalon-core/plat
 etalon-core-deps-wasm = { path = "C:/github/etalon/etalon-core/platform-deps/wasm" }
 etalon-core-deps-windows = { path = "C:/github/etalon/etalon-core/platform-deps/windows" }
 etalon-signal = { path = "C:/github/etalon/crates/etalon-signal" }
+etalon-inference-kernel = { path = "C:/github/etalon/crates/etalon-inference-kernel" }
+etalon-wgsl-forge = { path = "C:/github/etalon/crates/etalon-wgsl-forge" }
+etalon-model = { path = "C:/github/etalon/crates/etalon-model" }
+etalon-model-io = { path = "C:/github/etalon/crates/etalon-model-io" }
+etalon-tensor = { path = "C:/github/etalon/crates/etalon-tensor" }
+etalon-inference = { path = "C:/github/etalon/crates/etalon-inference" }

@@ -116,6 +116,15 @@ exceptions = [
     { crate = "forms-ime", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "browser-shell", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "devtools-cdp", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-6 Clean-Room Crates & First-Party Etalon Inference Stack
+    { crate = "webnn-core", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "webnn-cpu", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "webnn-etalon", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-wgsl-forge", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-model", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-model-io", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-tensor", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-inference", allow = ["CC-BY-NC-ND-4.0"] },
 ]
 
 [[licenses.clarify]]

@@ -115,11 +115,29 @@ criteria = "safe-to-deploy"
 version = "0.1.3"
 notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: CoreGraphics geometry FFI types."
 
+[[audits.crossbeam-deque]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.8.8"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Chase-Lev work-stealing deque for rayon-core."
+
+[[audits.crossbeam-epoch]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.9.21"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: epoch-based memory reclamation for crossbeam-deque."
+
 [[audits.cursor-icon]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
 version = "1.2.0"
 notes = "Audited MIT/Apache-2.0/Zlib crate in Cargo registry cache: zero unsafe code, standard cursor icon enum."
+
+[[audits.defer]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: scope-guard closure via ManuallyDrop::take on Drop."
 
 [[audits.dispatch]]
 who = "Independent Gate Judge (WP-11)"
@@ -139,11 +157,65 @@ criteria = "safe-to-deploy"
 version = "0.1.2"
 notes = "Audited MIT AND Apache-2.0 crate in Cargo registry cache: physical/logical pixel size & position types."
 
+[[audits.dyn-stack]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.13.2"
+notes = "Audited MIT crate in Cargo registry cache: aligned scratch-stack allocator for faer/gemm."
+
+[[audits.dyn-stack-macros]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.1.3"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, proc-macro helpers for dyn-stack."
+
+[[audits.enum-as-inner]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.6.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, enum variant accessor derive macro."
+
+[[audits.equator]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: composable assertion formatting helper."
+
+[[audits.equator]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.6.0"
+notes = "Audited MIT crate in Cargo registry cache: composable assertion formatting helper v0.6."
+
+[[audits.equator-macro]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, proc-macro for equator."
+
+[[audits.equator-macro]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.6.0"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, proc-macro for equator v0.6."
+
 [[audits.error-code]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
 version = "3.4.0"
 notes = "Audited BSL-1.0 crate in Cargo registry cache: OS errno/GetLastError formatting wrapper."
+
+[[audits.faer]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.24.4"
+notes = "Audited MIT crate in Cargo registry cache: pure-Rust linear algebra & SIMD matrix multiplication."
+
+[[audits.faer-traits]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.24.0"
+notes = "Audited MIT crate in Cargo registry cache: scalar/complex field traits for faer."
 
 [[audits.fax]]
 who = "Independent Gate Judge (WP-11)"
@@ -169,6 +241,54 @@ criteria = "safe-to-deploy"
 version = "0.3.1"
 notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: shared ForeignType trait."
 
+[[audits.gemm]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: pure-Rust SIMD strided GEMM dispatcher."
+
+[[audits.gemm-c32]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: c32 microkernels for gemm."
+
+[[audits.gemm-c64]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: c64 microkernels for gemm."
+
+[[audits.gemm-common]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: shared packing and tiling primitives for gemm."
+
+[[audits.gemm-f16]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: IEEE f16 microkernels for gemm."
+
+[[audits.gemm-f32]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: f32 microkernels for gemm."
+
+[[audits.gemm-f64]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.19.0"
+notes = "Audited MIT crate in Cargo registry cache: f64 microkernels for gemm."
+
+[[audits.generativity]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "1.2.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: invariant lifetime branding tokens."
+
 [[audits.gethostname]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
@@ -187,17 +307,77 @@ criteria = "safe-to-deploy"
 version = "0.25.10"
 notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: image decoding/encoding (bounded pixel buffer slice traits)."
 
+[[audits.interpol]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, string interpolation macro."
+
 [[audits.libredox]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
 version = "0.1.25"
 notes = "Audited MIT crate in Cargo registry cache: Redox OS POSIX shim."
 
+[[audits.nano-gemm]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: small-matrix GEMM dispatcher."
+
+[[audits.nano-gemm-c32]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, c32 microkernel instantiations."
+
+[[audits.nano-gemm-c64]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, c64 microkernel instantiations."
+
+[[audits.nano-gemm-codegen]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: SIMD small-matrix kernel codegen."
+
+[[audits.nano-gemm-core]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: microkernel function-pointer descriptor types."
+
+[[audits.nano-gemm-f32]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, f32 microkernel instantiations."
+
+[[audits.nano-gemm-f64]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, f64 microkernel instantiations."
+
 [[audits.ndk]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
 version = "0.9.0"
 notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Android NDK FFI bindings."
+
+[[audits.num-complex]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.4.6"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Complex<T> type (unsafe limited to bytemuck Zeroable/Pod impls)."
+
+[[audits.num_cpus]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "1.17.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: OS logical/physical CPU count detection."
 
 [[audits.objc-sys]]
 who = "Independent Gate Judge (WP-11)"
@@ -337,11 +517,53 @@ criteria = "safe-to-deploy"
 version = "3.12.0"
 notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: portable epoll/kqueue/IOCP polling."
 
+[[audits.private-gemm-x86]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.1.22"
+notes = "Audited MIT crate in Cargo registry cache: x86-64 SIMD matrix multiplication microkernels."
+
+[[audits.pulp]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.22.3"
+notes = "Audited MIT crate in Cargo registry cache: runtime CPU-feature-dispatched safe SIMD wrapper."
+
+[[audits.pulp-wasm-simd-flag]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.1.1"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, WASM SIMD128 compile-time flag helper."
+
+[[audits.qd]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.8.0"
+notes = "Audited MIT crate in Cargo registry cache: double-double/quad-double arithmetic (unsafe limited to bytemuck Zeroable/Pod)."
+
 [[audits.quick-xml]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
 version = "0.41.0"
 notes = "Audited MIT crate in Cargo registry cache: streaming XML parser used by wayland-scanner."
+
+[[audits.rayon]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "1.12.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: data-parallel iterator library."
+
+[[audits.rayon-core]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "1.13.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: rayon thread-pool and work-stealing runtime."
+
+[[audits.reborrow]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.5.5"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, generic reborrow traits."
 
 [[audits.redox_syscall]]
 who = "Independent Gate Judge (WP-11)"
@@ -367,6 +589,12 @@ criteria = "safe-to-deploy"
 version = "0.10.1"
 notes = "Audited MIT crate in Cargo registry cache: Wayland Adwaita client-side decorations."
 
+[[audits.seq-macro]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.3.6"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, compile-time sequence repetition macro."
+
 [[audits.smithay-client-toolkit]]
 who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
@@ -384,6 +612,12 @@ who = "Independent Gate Judge (WP-11)"
 criteria = "safe-to-deploy"
 version = "0.1.1"
 notes = "Audited MIT crate in Cargo registry cache: bounded numeric newtypes for tiny-skia."
+
+[[audits.sysctl]]
+who = "Independent Gate Judge (WP-6)"
+criteria = "safe-to-deploy"
+version = "0.6.0"
+notes = "Audited MIT crate in Cargo registry cache: BSD/macOS libc::sysctl wrapper for CPU feature detection."
 
 [[audits.tiff]]
 who = "Independent Gate Judge (WP-11)"
