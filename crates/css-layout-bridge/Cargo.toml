@@ -1,0 +1,16 @@
+[package]
+name = "css-layout-bridge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room bridge from css-cascade ResolvedStyle and dom-core DocumentTree into layout-fc and DisplayList"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+css-cascade = { path = "../css-cascade" }
+dom-core = { path = "../dom-core" }
+layout-fc = { path = "../layout-fc" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

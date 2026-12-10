@@ -1,0 +1,18 @@
+[package]
+name = "dom-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room Oilpan DOM core, W3C EventDispatch, html5ever TreeSink, and CSS Cascade host"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+css-syntax = { path = "../css-syntax" }
+css-selectors = { path = "../css-selectors" }
+css-cascade = { path = "../css-cascade" }
+html5ever = "0.40.1"
+
+[dev-dependencies]
+v8 = "158.1.0"

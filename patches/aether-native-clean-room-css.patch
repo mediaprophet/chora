@@ -1,0 +1,3064 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index f846de53..17f731a6 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -4,7 +4,6 @@ members = [
+     "vendor/hypermedia/vector-compute-shaders",
+     "vendor/hypermedia/vector-compute-renderer",
+     "vendor/blitz/blitz-traits",
+-    "vendor/blitz/blitz-dom",
+     "vendor/blitz/blitz-net",
+     "packages/aether",
+     "packages/core",
+@@ -136,7 +135,6 @@ gpu-command-profiler = { path = "vendor/hypermedia/gpu-command-profiler" }
+ 
+ [patch.crates-io]
+ blitz-traits = { path = "vendor/blitz/blitz-traits" }
+-blitz-dom = { path = "vendor/blitz/blitz-dom" }
+ blitz-net = { path = "vendor/blitz/blitz-net" }
+ 
+ [workspace.package]
+@@ -223,13 +221,17 @@ const-serialize-macro = { path = "packages/const-serialize-macro", version = "=0
+ 
+ warnings = { version = "0.2.1" }
+ 
+-# blitz / native
+-blitz-dom = { version = "=0.3.0-beta.4", default-features = false }
++# clean-room CSS / DOM / layout / blitz-traits
+ blitz-net = { version = "=0.3.0-beta.4" }
+-blitz-html = { version = "=0.3.0-beta.4" }
+-blitz-paint = { version = "=0.3.0-beta.4" }
+ blitz-traits = { version = "=0.3.0-beta.4" }
+-blitz-shell = { version = "=0.3.0-beta.4", default-features = false }
++browser-abi = { path = "C:/github/WIP/clean-room-browser/crates/browser-abi" }
++css-syntax = { path = "C:/github/WIP/clean-room-browser/crates/css-syntax" }
++css-selectors = { path = "C:/github/WIP/clean-room-browser/crates/css-selectors" }
++css-cascade = { path = "C:/github/WIP/clean-room-browser/crates/css-cascade" }
++dom-core = { path = "C:/github/WIP/clean-room-browser/crates/dom-core" }
++layout-fc = { path = "C:/github/WIP/clean-room-browser/crates/layout-fc" }
++css-layout-bridge = { path = "C:/github/WIP/clean-room-browser/crates/css-layout-bridge" }
++parley = { version = "0.13.0", default-features = false, features = ["system"] }
+ peniko = { version = "0.6.1", default-features = false }
+ anyrender = { version = "0.14.0" }
+ anyrender_vello = { package = "vector-gpu-render-adapter", version = "=0.15.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "56cf649759e10efd5b4926e737b1946512b3979b" }
+diff --git a/examples/10-integrations/etalon-texture/Cargo.toml b/examples/10-integrations/etalon-texture/Cargo.toml
+index 3c924a43..4e8fd476 100644
+--- a/examples/10-integrations/etalon-texture/Cargo.toml
++++ b/examples/10-integrations/etalon-texture/Cargo.toml
+@@ -13,9 +13,9 @@ tracing = ["dep:tracing-subscriber", "aether-native/tracing"]
+ 
+ [dependencies]
+ aether-native = { workspace = true }
++aether-native-dom = { workspace = true }
+ aether = { workspace = true }
+ anyrender = { workspace = true }
+-blitz-dom = { workspace = true }
+ blitz-traits = { workspace = true }
+ peniko = { workspace = true }
+ etalon = { workspace = true, default-features = true }
+diff --git a/examples/10-integrations/etalon-texture/src/demo_renderer.rs b/examples/10-integrations/etalon-texture/src/demo_renderer.rs
+index 8f158f45..64ef4263 100644
+--- a/examples/10-integrations/etalon-texture/src/demo_renderer.rs
++++ b/examples/10-integrations/etalon-texture/src/demo_renderer.rs
+@@ -3,8 +3,7 @@
+ use crate::Color;
+ use aether_native::DeviceHandle;
+ use anyrender::{PaintRef, PaintScene, RenderContext, ResourceId};
+-use blitz_dom::Widget;
+-use blitz_dom::node::ComputedStyles;
++use aether_native_dom::{ComputedStyles, Widget};
+ use etalon::{
+     CommandEncoderDescriptor, Device, Extent3d, FragmentState, LoadOp, MultisampleState,
+     Operations, PipelineLayoutDescriptor, PrimitiveState, Queue, RenderPassColorAttachment,
+diff --git a/examples/10-integrations/native-headless/Cargo.toml b/examples/10-integrations/native-headless/Cargo.toml
+index a0837632..f77473c8 100644
+--- a/examples/10-integrations/native-headless/Cargo.toml
++++ b/examples/10-integrations/native-headless/Cargo.toml
+@@ -10,6 +10,7 @@ tracing = ["dep:tracing-subscriber", "aether-native-dom/tracing"]
+ 
+ [dependencies]
+ aether = { workspace = true, features = ["html", "hooks", "signals"] }
++aether-native = { workspace = true, default-features = false, features = ["vello"] }
+ aether-native-dom = { workspace = true }
+ anyrender_vello = { workspace = true }
+ vello = { workspace = true }
+@@ -20,7 +21,5 @@ etalon = { workspace = true, default-features = true }
+ etalon-context = { workspace = true }
+ pollster = "0.4"
+ bytemuck = "1.25.2"
+-blitz-paint = { workspace = true, default-features = true }
+ blitz-traits = { workspace = true, default-features = true }
+-blitz-dom = { workspace = true, default-features = true }
+ atomic_refcell =  { workspace = true }
+diff --git a/examples/10-integrations/native-headless/src/main.rs b/examples/10-integrations/native-headless/src/main.rs
+index 72ddc5b7..ffd04a86 100644
+--- a/examples/10-integrations/native-headless/src/main.rs
++++ b/examples/10-integrations/native-headless/src/main.rs
+@@ -4,11 +4,10 @@
+ //! (this example is not really intended to be run as-is, and requires you to fill
+ //! in the missing pieces)
+ use aether::prelude::*;
+-use aether_native_dom::AetherDocument;
++use aether_native::paint_bridge::{PaintTextCache, paint_document_to_scene};
++use aether_native_dom::{AetherDocument, Document as _, DocumentConfig};
+ use anyrender_vello::VelloScenePainter;
+ use atomic_refcell::AtomicRefCell;
+-use blitz_dom::{Document as _, DocumentConfig};
+-use blitz_paint::paint_scene;
+ use blitz_traits::{
+     events::{
+         BlitzPointerEvent, BlitzPointerId, MouseEventButton, MouseEventButtons, Point,
+@@ -115,15 +114,17 @@ fn main() {
+     // Note: the `paint_scene` will work with any implementation of `anyrender::PaintScene`
+     // so you could also write your own implementation if you want more control over rendering
+     // (i.e. to render a custom renderer instead of Vello)
+-    paint_scene(
+-        &mut VelloScenePainter::new(&mut scene),
+-        &mut aether_doc.inner_mut(),
+-        SCALE_FACTOR as f64,
+-        WIDTH,
+-        HEIGHT,
+-        0,
+-        0,
+-    );
++    let mut text_cache = PaintTextCache::new();
++    {
++        let mut doc_guard = aether_doc.inner_mut();
++        doc_guard.resolve(0.0);
++        paint_document_to_scene(
++            &mut VelloScenePainter::new(&mut scene),
++            &mut doc_guard,
++            SCALE_FACTOR as f64,
++            &mut text_cache,
++        );
++    }
+ 
+     // Render the `vello::Scene` to the Texture using the `VelloRenderer`
+     vello_renderer
+diff --git a/packages/native-dom/Cargo.toml b/packages/native-dom/Cargo.toml
+index 82f59f2a..c47d197b 100644
+--- a/packages/native-dom/Cargo.toml
++++ b/packages/native-dom/Cargo.toml
+@@ -3,7 +3,7 @@ name = "aether-native-dom"
+ version = { workspace = true }
+ authors = ["Timothy Charles Holborn <timothy.holborn@gmail.com>"]
+ edition = "2024"
+-description = "Core headless native renderer for Aether based on blitz"
++description = "Clean-room native DOM/CSS integration for Aether (dom-core + css-cascade + css-layout-bridge)"
+ license = "CC-BY-NC-ND-4.0"
+ repository = "https://github.com/mediaprophet/Aether"
+ homepage = "https://github.com/mediaprophet/Aether"
+@@ -12,22 +12,31 @@ keywords = ["dom", "ui", "gui", "react"]
+ [features]
+ default = ["accessibility", "svg", "system-fonts", "text-transform-icu"]
+ 
+-# DOM features
+-svg = ["blitz-dom/svg"]
+-floats = ["blitz-dom/floats"]
+-accessibility = ["blitz-dom/accessibility"]
+-tracing = ["dep:tracing", "blitz-dom/tracing"]
+-system-fonts = ["blitz-dom/system-fonts"]
+-# complex-scripts: enable dictionary-based line-breaking
+-complex-scripts = ["blitz-dom/complex-scripts"]
+-autofocus = ["blitz-dom/autofocus"]
+-text-transform-icu = ["blitz-dom/text-transform-icu"]
+-writing-mode = ["blitz-dom/writing-mode"]
++# DOM capability markers preserved for host compatibility
++svg = []
++floats = []
++accessibility = []
++tracing = ["dep:tracing"]
++system-fonts = []
++complex-scripts = []
++autofocus = []
++woff = []
++text-transform-icu = []
++writing-mode = []
+ 
+ [dependencies]
+-# Blitz dependencies
+-blitz-dom = { workspace = true, default-features = false, features = ["custom-widget"] }
++# Clean-room browser DOM/CSS/Layout stack (0 MPL-2.0)
++browser-abi = { workspace = true }
++css-selectors = { workspace = true }
++css-cascade = { workspace = true }
++dom-core = { workspace = true }
++layout-fc = { workspace = true }
++css-layout-bridge = { workspace = true }
++
++# Clean-room trait & rendering interop (MIT OR Apache-2.0)
+ blitz-traits = { workspace = true }
++anyrender = { workspace = true }
++peniko = { workspace = true }
+ 
+ # Aether core dependencies
+ aether-core = { workspace = true }
+@@ -36,7 +45,6 @@ aether-html = { workspace = true }
+ # Windowing & Input
+ keyboard-types = { workspace = true }
+ 
+-
+ # Other dependencies
+ tracing = { workspace = true, optional = true }
+ rustc-hash = { workspace = true }
+diff --git a/packages/native-dom/src/aether_document.rs b/packages/native-dom/src/aether_document.rs
+index f6ed2a4d..c3519300 100644
+--- a/packages/native-dom/src/aether_document.rs
++++ b/packages/native-dom/src/aether_document.rs
+@@ -5,9 +5,9 @@ use crate::mutation_writer::AetherState;
+ use crate::qual_name;
+ use aether_core::{ElementId, Event, VirtualDom};
+ use aether_html::{PlatformEventData, set_event_converter};
+-use blitz_dom::{
++use crate::clean_room_doc::{
+     Attribute, BaseDocument, DocGuard, DocGuardMut, Document, DocumentConfig, EventDriver,
+-    EventHandler, Node,
++    EventHandler, Node, ScrollBehavior, ScrollLogicalPosition,
+ };
+ use blitz_traits::events::{DomEvent, DomEventData, DomEventKind, EventState, UiEvent};
+ use futures_util::task::noop_waker;
+@@ -116,7 +116,7 @@ impl AetherDocument {
+         mutr.append_children(html_element_id, &[body_element_id]);
+ 
+         // Create another virtual element to hold the root <div id="main"></div> under the html element
+-        let main_attr = blitz_dom::Attribute {
++        let main_attr = Attribute {
+             name: qual_name("id", None),
+             value: "main".to_string(),
+         };
+@@ -221,9 +221,9 @@ impl AetherDocument {
+             }
+             inner.scroll_into_view(
+                 node_id,
+-                blitz_dom::ScrollBehavior::Instant,
+-                blitz_dom::ScrollLogicalPosition::Nearest,
+-                blitz_dom::ScrollLogicalPosition::Nearest,
++                ScrollBehavior::Instant,
++                ScrollLogicalPosition::Nearest,
++                ScrollLogicalPosition::Nearest,
+             );
+         }
+         let (coords, hit_matches) = {
+@@ -361,6 +361,10 @@ impl Document for AetherDocument {
+         let mut driver = EventDriver::new(&mut self.inner, handler);
+         driver.handle_ui_event(event);
+     }
++
++    fn as_any_mut(&mut self) -> &mut dyn Any {
++        self
++    }
+ }
+ 
+ pub struct AetherEventHandler<'v> {
+@@ -489,9 +493,9 @@ impl EventHandler for AetherEventHandler<'_> {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use crate::DocumentConfig;
+     use aether::prelude::*;
+     use aether_core::ScopeId;
+-    use blitz_dom::DocumentConfig;
+     use std::cell::{Cell, RefCell};
+     use std::collections::HashMap;
+ 
+@@ -670,7 +674,7 @@ mod tests {
+     }
+ 
+     fn node_count(doc: &AetherDocument) -> usize {
+-        doc.inner.borrow().tree().len()
++        doc.inner.borrow().node_count()
+     }
+ 
+     fn rerender(doc: &mut AetherDocument) {
+@@ -1018,9 +1022,9 @@ mod tests {
+         assert!(is_err(mounted.get_scroll_offset()));
+         assert!(is_err(mounted.get_scroll_size()));
+         assert!(is_err(mounted.get_client_rect()));
+-        assert!(is_err(mounted.scroll_to(ScrollBehavior::Instant)));
++        assert!(is_err(mounted.scroll_to(aether::prelude::ScrollBehavior::Instant)));
+         assert!(is_err(
+-            mounted.scroll(Default::default(), ScrollBehavior::Instant)
++            mounted.scroll(Default::default(), aether::prelude::ScrollBehavior::Instant)
+         ));
+     }
+ }
+diff --git a/packages/native-dom/src/clean_room_doc.rs b/packages/native-dom/src/clean_room_doc.rs
+new file mode 100644
+index 00000000..3aea6f4a
+--- /dev/null
++++ b/packages/native-dom/src/clean_room_doc.rs
+@@ -0,0 +1,1513 @@
++//! Clean-room DOM/CSS/Layout document backing `aether-native-dom` via
++//! `dom-core`, `css-cascade`, `layout-fc`, and `css-layout-bridge` (zero `blitz-dom` / `stylo`).
++
++use std::any::Any;
++use std::cell::{Ref, RefCell, RefMut};
++use std::collections::HashMap;
++use std::ops::{Deref, DerefMut};
++use std::rc::Rc;
++use std::sync::Arc;
++use std::sync::atomic::{AtomicUsize, Ordering};
++use std::task::{Context as TaskContext, Waker};
++
++use anyrender::{RenderContext, Scene};
++use blitz_traits::events::{
++    BlitzBeforeInputEvent, BlitzImeEvent, BlitzInputEvent, BlitzPointerEvent, BlitzPointerId,
++    BlitzResizeEvent, DomEvent, DomEventData, EventState, MouseEventButton, MouseEventButtons,
++    Point, PointerCoords, PointerDetails, UiEvent,
++};
++use blitz_traits::navigation::NavigationProvider;
++use blitz_traits::net::NetProvider;
++use blitz_traits::shell::{DummyShellProvider, ShellProvider, Viewport};
++use browser_abi::dom::{ElementState, NodeId as AbiNodeId};
++use browser_abi::layout::{DisplayList, LayoutBox, LayoutPoint, LayoutRect, LayoutSize};
++use css_cascade::computed::ResolvedStyle;
++use css_cascade::media_supports::{ColorSchemePreference, MediaEnvironment};
++use css_selectors::{MatchContext, parse_selector_list, query_selector_document};
++use dom_core::{DocumentStyleHost, DocumentTree, NodeKind, parse_html_fragment};
++use keyboard_types::Modifiers;
++use layout_fc::text::ParleyTextMeasurer;
++
++pub use blitz_traits::node_id::NodeId;
++
++#[inline]
++pub(crate) fn to_abi_node(id: NodeId) -> AbiNodeId {
++    AbiNodeId(id.as_u64())
++}
++
++#[inline]
++pub(crate) fn from_abi_node(id: AbiNodeId) -> NodeId {
++    NodeId::from_u64(id.0)
++}
++
++#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
++pub struct LocalName(pub String);
++
++impl LocalName {
++    pub fn as_str(&self) -> &str {
++        &self.0
++    }
++}
++
++impl From<&str> for LocalName {
++    fn from(value: &str) -> Self {
++        Self(value.to_string())
++    }
++}
++
++impl Deref for LocalName {
++    type Target = str;
++    fn deref(&self) -> &Self::Target {
++        &self.0
++    }
++}
++
++impl PartialEq<str> for LocalName {
++    fn eq(&self, other: &str) -> bool {
++        self.0 == other
++    }
++}
++
++impl PartialEq<&str> for LocalName {
++    fn eq(&self, other: &&str) -> bool {
++        self.0 == *other
++    }
++}
++
++#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
++pub struct Namespace(pub String);
++
++impl From<&str> for Namespace {
++    fn from(value: &str) -> Self {
++        Self(value.to_string())
++    }
++}
++
++impl Deref for Namespace {
++    type Target = str;
++    fn deref(&self) -> &Self::Target {
++        &self.0
++    }
++}
++
++#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
++pub struct QualName {
++    pub prefix: Option<String>,
++    pub ns: Namespace,
++    pub local: LocalName,
++}
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct Attribute {
++    pub name: QualName,
++    pub value: String,
++}
++
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum ScrollBehavior {
++    #[default]
++    Instant,
++    Smooth,
++}
++
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum ScrollLogicalPosition {
++    #[default]
++    Nearest,
++    Start,
++    Center,
++    End,
++}
++
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub struct ClientBoundingRect {
++    pub x: f64,
++    pub y: f64,
++    pub width: f64,
++    pub height: f64,
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct HitResult {
++    pub node_id: NodeId,
++    pub x: i32,
++    pub y: i32,
++}
++
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub struct IntrinsicSizes {
++    pub min_content: f32,
++    pub max_content: f32,
++}
++
++pub type ComputedStyles = ResolvedStyle;
++
++/// Lightweight clean-room font context placeholder for API compatibility.
++#[derive(Clone, Debug, Default)]
++pub struct FontContext;
++
++pub fn build_single_font_ctx(_font_bytes: &[u8]) -> FontContext {
++    FontContext
++}
++
++/// Custom widget trait painted into `anyrender::Scene`.
++pub trait Widget: 'static {
++    fn can_create_surfaces(&mut self, _context: &mut dyn RenderContext) {}
++    fn disconnected(&mut self) {}
++    fn destroy_surfaces(&mut self) {}
++    fn requires_redraw(&self) -> bool {
++        false
++    }
++    fn handle_event(&mut self, _event: &UiEvent) {}
++    fn focus_changed(&mut self, _focused: bool) {}
++    fn intrinsic_sizes(&self) -> IntrinsicSizes {
++        IntrinsicSizes::default()
++    }
++    fn paint(
++        &mut self,
++        context: &mut dyn RenderContext,
++        styles: &ComputedStyles,
++        width: u32,
++        height: u32,
++        scale: f64,
++    ) -> Scene;
++}
++
++/// Configuration used to initialize a [`CleanRoomDocument`] (`BaseDocument`).
++#[derive(Default)]
++pub struct DocumentConfig {
++    pub viewport: Option<Viewport>,
++    pub base_url: Option<String>,
++    pub net_provider: Option<Arc<dyn NetProvider>>,
++    pub html_parser_provider: Option<Arc<dyn Any + Send + Sync>>,
++    pub navigation_provider: Option<Arc<dyn NavigationProvider>>,
++    pub font_ctx: Option<FontContext>,
++    pub shell_provider: Option<Arc<dyn ShellProvider>>,
++}
++
++pub enum DocGuard<'a> {
++    RefCell(Ref<'a, BaseDocument>),
++}
++
++impl<'a> DocGuard<'a> {
++    pub fn from_ref(r: Ref<'a, BaseDocument>) -> Self {
++        Self::RefCell(r)
++    }
++}
++
++impl Deref for DocGuard<'_> {
++    type Target = BaseDocument;
++    fn deref(&self) -> &Self::Target {
++        match self {
++            Self::RefCell(r) => r,
++        }
++    }
++}
++
++pub enum DocGuardMut<'a> {
++    RefCell(RefMut<'a, BaseDocument>),
++}
++
++impl<'a> DocGuardMut<'a> {
++    pub fn from_ref_mut(r: RefMut<'a, BaseDocument>) -> Self {
++        Self::RefCell(r)
++    }
++}
++
++impl Deref for DocGuardMut<'_> {
++    type Target = BaseDocument;
++    fn deref(&self) -> &Self::Target {
++        match self {
++            Self::RefCell(r) => r,
++        }
++    }
++}
++
++impl DerefMut for DocGuardMut<'_> {
++    fn deref_mut(&mut self) -> &mut Self::Target {
++        match self {
++            Self::RefCell(r) => r,
++        }
++    }
++}
++
++/// Clean-room equivalent of `blitz_dom::Document`.
++pub trait Document: 'static {
++    fn id(&self) -> usize;
++    fn inner(&self) -> DocGuard<'_>;
++    fn inner_mut(&mut self) -> DocGuardMut<'_>;
++    fn poll(&mut self, cx: Option<TaskContext<'_>>) -> bool {
++        let _ = cx;
++        false
++    }
++    fn handle_ui_event(&mut self, event: UiEvent) {
++        let _ = event;
++    }
++    fn as_any_mut(&mut self) -> &mut dyn Any;
++}
++
++impl<T: Document> Document for Box<T> {
++    fn id(&self) -> usize {
++        (**self).id()
++    }
++    fn inner(&self) -> DocGuard<'_> {
++        (**self).inner()
++    }
++    fn inner_mut(&mut self) -> DocGuardMut<'_> {
++        (**self).inner_mut()
++    }
++    fn poll(&mut self, cx: Option<TaskContext<'_>>) -> bool {
++        (**self).poll(cx)
++    }
++    fn handle_ui_event(&mut self, event: UiEvent) {
++        (**self).handle_ui_event(event)
++    }
++    fn as_any_mut(&mut self) -> &mut dyn Any {
++        (**self).as_any_mut()
++    }
++}
++
++#[derive(Clone, Debug, Default)]
++pub struct TextEditor {
++    text: String,
++}
++
++impl TextEditor {
++    pub fn set_text(&mut self, value: &str) {
++        self.text = value.to_string();
++    }
++
++    pub fn text(&self) -> &str {
++        &self.text
++    }
++}
++
++#[derive(Clone, Debug, Default)]
++pub struct TextInputData {
++    pub is_multiline: bool,
++    pub editor: TextEditor,
++}
++
++impl TextInputData {
++    pub fn new(is_multiline: bool) -> Self {
++        Self {
++            is_multiline,
++            editor: TextEditor::default(),
++        }
++    }
++}
++
++#[derive(Clone, Debug, Default)]
++pub enum SpecialElementData {
++    #[default]
++    None,
++    TextInput(TextInputData),
++}
++
++#[derive(Clone, Debug)]
++pub struct ElementDataView {
++    pub name: QualName,
++    pub attrs: Vec<Attribute>,
++    pub special_data: SpecialElementData,
++}
++
++impl ElementDataView {
++    pub fn attr(&self, local: LocalName) -> Option<&str> {
++        self.attrs
++            .iter()
++            .find(|a| a.name.local.0.eq_ignore_ascii_case(&local.0))
++            .map(|a| a.value.as_str())
++    }
++
++    pub fn text_input_data(&self) -> Option<&TextInputData> {
++        match &self.special_data {
++            SpecialElementData::TextInput(data) => Some(data),
++            SpecialElementData::None => None,
++        }
++    }
++}
++
++#[derive(Clone, Copy, Debug, Default)]
++pub struct FinalLayoutMetrics {
++    pub rect: LayoutRect,
++    pub scroll_w: f32,
++    pub scroll_h: f32,
++}
++
++impl FinalLayoutMetrics {
++    pub fn scroll_width(&self) -> f32 {
++        self.scroll_w
++    }
++
++    pub fn scroll_height(&self) -> f32 {
++        self.scroll_h
++    }
++}
++
++#[derive(Clone, Debug)]
++pub struct Node {
++    pub id: NodeId,
++    pub parent: Option<NodeId>,
++    pub children: Vec<NodeId>,
++    pub element: Option<ElementDataView>,
++    pub text: Option<String>,
++    pub scroll_offset: Point<f64>,
++    pub final_layout_metrics: FinalLayoutMetrics,
++}
++
++#[derive(Clone, Copy, Debug)]
++pub struct TextNodeData<'a> {
++    pub content: &'a str,
++}
++
++impl Node {
++    pub fn text_data(&self) -> Option<TextNodeData<'_>> {
++        self.text.as_deref().map(|content| TextNodeData { content })
++    }
++
++    pub fn element_data(&self) -> Option<&ElementDataView> {
++        self.element.as_ref()
++    }
++
++    pub fn element_data_mut(&mut self) -> Option<&mut ElementDataView> {
++        self.element.as_mut()
++    }
++
++    pub fn attr(&self, local: LocalName) -> Option<&str> {
++        self.element.as_ref().and_then(|e| e.attr(local))
++    }
++
++    pub fn scroll_offset(&self) -> &Point<f64> {
++        &self.scroll_offset
++    }
++
++    pub fn final_layout(&self) -> &FinalLayoutMetrics {
++        &self.final_layout_metrics
++    }
++
++    pub fn synthetic_click_event_data(&self, modifiers: Modifiers) -> BlitzPointerEvent {
++        let r = self.final_layout_metrics.rect;
++        let cx = r.origin.x + r.size.width * 0.5;
++        let cy = r.origin.y + r.size.height * 0.5;
++        BlitzPointerEvent {
++            id: BlitzPointerId::Mouse,
++            is_primary: true,
++            coords: PointerCoords {
++                page_x: cx,
++                page_y: cy,
++                screen_x: cx,
++                screen_y: cy,
++                client_x: cx,
++                client_y: cy,
++            },
++            button: MouseEventButton::Main,
++            buttons: MouseEventButtons::None,
++            mods: modifiers,
++            details: PointerDetails::default(),
++            element: Point::default(),
++            active_pointers: Default::default(),
++        }
++    }
++}
++
++static DOC_ID_SEQ: AtomicUsize = AtomicUsize::new(1);
++
++/// Clean-room document owning `dom_core::DocumentTree`, `dom_core::DocumentStyleHost`,
++/// and `css_layout_bridge` layout/paint outputs. Aliased as `BaseDocument`.
++pub struct CleanRoomDocument {
++    doc_id: usize,
++    pub tree: DocumentTree,
++    pub style_host: DocumentStyleHost,
++    pub measurer: ParleyTextMeasurer,
++    pub viewport: Viewport,
++    pub base_url: Option<String>,
++    pub shell_provider: Arc<dyn ShellProvider>,
++    pub net_provider: Option<Arc<dyn NetProvider>>,
++    pub navigation_provider: Option<Arc<dyn NavigationProvider>>,
++    pub last_frame: Option<css_layout_bridge::LayoutFrameOutput>,
++    pub box_rects: HashMap<NodeId, LayoutRect>,
++    pub paint_order: Vec<NodeId>,
++    inline_styles: HashMap<NodeId, Vec<(String, String)>>,
++    scroll_offsets: HashMap<NodeId, Point<f64>>,
++    node_cache: HashMap<NodeId, Node>,
++    widgets: HashMap<NodeId, Box<dyn Widget>>,
++    sub_documents: HashMap<NodeId, Box<dyn Document>>,
++    focused_node: Option<NodeId>,
++    hover_node: Option<NodeId>,
++    window_focused: bool,
++    style_dirty: bool,
++    pending_events: Vec<DomEvent>,
++    last_viewport_logical: Option<(f32, f32)>,
++}
++
++pub type BaseDocument = CleanRoomDocument;
++
++impl CleanRoomDocument {
++    pub fn new(config: DocumentConfig) -> Self {
++        let viewport = config.viewport.unwrap_or_default();
++        let media = media_from_viewport(&viewport);
++        let tree = DocumentTree::new();
++        let mut doc = Self {
++            doc_id: DOC_ID_SEQ.fetch_add(1, Ordering::Relaxed),
++            tree,
++            style_host: DocumentStyleHost::with_media(media),
++            measurer: ParleyTextMeasurer::new(),
++            viewport,
++            base_url: config.base_url,
++            shell_provider: config
++                .shell_provider
++                .unwrap_or_else(|| Arc::new(DummyShellProvider)),
++            net_provider: config.net_provider,
++            navigation_provider: config.navigation_provider,
++            last_frame: None,
++            box_rects: HashMap::new(),
++            paint_order: Vec::new(),
++            inline_styles: HashMap::new(),
++            scroll_offsets: HashMap::new(),
++            node_cache: HashMap::new(),
++            widgets: HashMap::new(),
++            sub_documents: HashMap::new(),
++            focused_node: None,
++            hover_node: None,
++            window_focused: true,
++            style_dirty: true,
++            pending_events: Vec::new(),
++            last_viewport_logical: None,
++        };
++        let root_id = from_abi_node(doc.tree.root_node_id());
++        doc.sync_node_view(root_id);
++        doc
++    }
++
++    pub fn id(&self) -> usize {
++        self.doc_id
++    }
++
++    pub fn root_node(&self) -> &Node {
++        let root_id = from_abi_node(self.tree.root_node_id());
++        self.node_cache
++            .get(&root_id)
++            .expect("root node must exist in node cache")
++    }
++
++    pub fn viewport(&self) -> &Viewport {
++        &self.viewport
++    }
++
++    pub fn viewport_mut(&mut self) -> &mut Viewport {
++        self.style_dirty = true;
++        &mut self.viewport
++    }
++
++    pub fn set_viewport(&mut self, viewport: Viewport) {
++        if self.viewport != viewport {
++            let (nw, nh) = viewport.logical_size();
++            self.viewport = viewport;
++            self.style_host.set_media(media_from_viewport(&self.viewport));
++            self.style_dirty = true;
++            if self.last_viewport_logical != Some((nw, nh)) {
++                self.last_viewport_logical = Some((nw, nh));
++                let target_abi = self
++                    .tree
++                    .document_element()
++                    .unwrap_or_else(|| self.tree.root_node_id());
++                self.pending_events.push(DomEvent::new(
++                    from_abi_node(target_abi),
++                    DomEventData::Resize(BlitzResizeEvent {
++                        border_box_width: f64::from(nw),
++                        border_box_height: f64::from(nh),
++                        content_box_width: f64::from(nw),
++                        content_box_height: f64::from(nh),
++                    }),
++                ));
++            }
++        }
++    }
++
++    pub fn set_shell_provider(&mut self, provider: Arc<dyn ShellProvider>) {
++        self.shell_provider = provider;
++    }
++
++    pub fn set_window_focused(&mut self, focused: bool) {
++        self.window_focused = focused;
++    }
++
++    pub fn reload_resource_by_href(&mut self, _href: &str) {
++        self.style_dirty = true;
++    }
++
++    pub fn get_node(&self, id: NodeId) -> Option<&Node> {
++        self.node_cache.get(&id)
++    }
++
++    pub fn get_node_mut(&mut self, id: NodeId) -> Option<&mut Node> {
++        self.node_cache.get_mut(&id)
++    }
++
++    pub fn node_count(&self) -> usize {
++        self.node_cache.len()
++    }
++
++    pub fn node_chain(&self, id: NodeId) -> Vec<NodeId> {
++        let mut chain = Vec::new();
++        let mut cur = Some(to_abi_node(id));
++        while let Some(nid) = cur {
++            chain.push(from_abi_node(nid));
++            cur = self.tree.parent(nid);
++        }
++        chain
++    }
++
++    pub fn iter_subtree_mut(&mut self, root: NodeId, mut f: impl FnMut(NodeId, &mut Self)) {
++        let mut stack = vec![root];
++        while let Some(nid) = stack.pop() {
++            let children: Vec<NodeId> = self
++                .tree
++                .children(to_abi_node(nid))
++                .iter()
++                .copied()
++                .map(from_abi_node)
++                .collect();
++            f(nid, self);
++            for cid in children.into_iter().rev() {
++                stack.push(cid);
++            }
++        }
++    }
++
++    pub fn query_selector(&self, selector: &str) -> Result<Option<NodeId>, String> {
++        let list = parse_selector_list(selector)
++            .map_err(|e| format!("invalid selector {selector:?}: {e:?}"))?;
++        let ctx = MatchContext::new();
++        Ok(query_selector_document(&self.tree, &list, &ctx).map(from_abi_node))
++    }
++
++    fn collect_descendant_text(&self, root: AbiNodeId) -> String {
++        let mut out = String::new();
++        let mut stack = vec![root];
++        while let Some(id) = stack.pop() {
++            if let Some(node) = self.tree.node(id)
++                && let NodeKind::Text(t) = &node.kind
++            {
++                out.push_str(t);
++            }
++            for &cid in self.tree.children(id).iter().rev() {
++                stack.push(cid);
++            }
++        }
++        out
++    }
++
++    fn init_form_editors(&mut self) {
++        let ids: Vec<NodeId> = self.node_cache.keys().copied().collect();
++        for id in ids {
++            let Some((tag, has_editor, value_attr)) = self.node_cache.get(&id).and_then(|n| {
++                n.element.as_ref().map(|e| {
++                    (
++                        e.name.local.0.clone(),
++                        e.text_input_data().is_some(),
++                        e.attr(LocalName::from("value")).map(str::to_owned),
++                    )
++                })
++            }) else {
++                continue;
++            };
++            if has_editor {
++                continue;
++            }
++            if tag.eq_ignore_ascii_case("textarea") {
++                let text = value_attr.unwrap_or_else(|| self.collect_descendant_text(to_abi_node(id)));
++                let mut input = TextInputData::new(true);
++                input.editor.set_text(&text);
++                if let Some(node) = self.node_cache.get_mut(&id)
++                    && let Some(el) = node.element.as_mut()
++                {
++                    el.special_data = SpecialElementData::TextInput(input);
++                }
++            } else if tag.eq_ignore_ascii_case("input") {
++                let text = value_attr.unwrap_or_default();
++                let mut input = TextInputData::new(false);
++                input.editor.set_text(&text);
++                if let Some(node) = self.node_cache.get_mut(&id)
++                    && let Some(el) = node.element.as_mut()
++                {
++                    el.special_data = SpecialElementData::TextInput(input);
++                }
++            }
++        }
++    }
++
++    pub fn resolve(&mut self, _animation_time: f64) {
++        self.init_form_editors();
++        self.style_host.set_media(media_from_viewport(&self.viewport));
++        self.style_host.resolve_styles(&mut self.tree, &[]);
++        let (vw, vh) = self.viewport.logical_size();
++        let vp = LayoutSize {
++            width: if vw.is_finite() && vw > 0.0 { vw } else { 800.0 },
++            height: if vh.is_finite() && vh > 0.0 { vh } else { 600.0 },
++        };
++        let frame = css_layout_bridge::layout_and_paint_document(
++            &self.tree,
++            &self.style_host,
++            vp,
++            &mut self.measurer,
++        );
++        self.box_rects.clear();
++        self.paint_order.clear();
++        self.collect_layout_rects(&frame.root_box, LayoutPoint { x: 0.0, y: 0.0 });
++        self.last_frame = Some(frame);
++        self.style_dirty = false;
++    }
++
++    pub fn display_list(&self) -> Option<&DisplayList> {
++        self.last_frame.as_ref().map(|f| &f.display_list)
++    }
++
++    pub fn widgets_mut(&mut self) -> impl Iterator<Item = (NodeId, &mut Box<dyn Widget>)> {
++        self.widgets.iter_mut().map(|(k, v)| (*k, v))
++    }
++
++    pub fn widget_for_node(&mut self, id: NodeId) -> Option<(&mut Box<dyn Widget>, LayoutRect)> {
++        let rect = self.box_rects.get(&id).copied().unwrap_or_default();
++        self.widgets.get_mut(&id).map(|w| (w, rect))
++    }
++
++    pub fn resolved_style(&self, id: NodeId) -> Option<&ResolvedStyle> {
++        self.style_host.resolved_style(to_abi_node(id))
++    }
++
++    fn collect_layout_rects(&mut self, lbox: &LayoutBox, parent_abs: LayoutPoint) {
++        let abs = LayoutPoint {
++            x: parent_abs.x + lbox.border_box.origin.x,
++            y: parent_abs.y + lbox.border_box.origin.y,
++        };
++        let abs_rect = LayoutRect {
++            origin: abs,
++            size: lbox.border_box.size,
++        };
++        let nid = from_abi_node(lbox.node);
++        self.box_rects.insert(nid, abs_rect);
++        self.paint_order.push(nid);
++        if let Some(node) = self.node_cache.get_mut(&nid) {
++            node.final_layout_metrics = FinalLayoutMetrics {
++                rect: abs_rect,
++                scroll_w: lbox.content_size.width,
++                scroll_h: lbox.content_size.height,
++            };
++        }
++        for child in &lbox.children {
++            self.collect_layout_rects(child, abs);
++        }
++    }
++
++    pub fn get_client_bounding_rect(&self, node_id: NodeId) -> Option<ClientBoundingRect> {
++        self.node_cache.get(&node_id)?;
++        let rect = self
++            .box_rects
++            .get(&node_id)
++            .copied()
++            .or_else(|| self.node_cache.get(&node_id).map(|n| n.final_layout_metrics.rect))?;
++        Some(ClientBoundingRect {
++            x: f64::from(rect.origin.x),
++            y: f64::from(rect.origin.y),
++            width: f64::from(rect.size.width),
++            height: f64::from(rect.size.height),
++        })
++    }
++
++    pub fn hit(&self, x: f32, y: f32) -> Option<HitResult> {
++        for &nid in self.paint_order.iter().rev() {
++            if let Some(rect) = self.box_rects.get(&nid)
++                && x >= rect.origin.x
++                && x <= rect.right()
++                && y >= rect.origin.y
++                && y <= rect.bottom()
++            {
++                return Some(HitResult {
++                    node_id: nid,
++                    x: x as i32,
++                    y: y as i32,
++                });
++            }
++        }
++        None
++    }
++
++    pub fn scroll_into_view(
++        &mut self,
++        node_id: NodeId,
++        _behavior: ScrollBehavior,
++        _vertical: ScrollLogicalPosition,
++        _horizontal: ScrollLogicalPosition,
++    ) {
++        if let Some(rect) = self.box_rects.get(&node_id).copied() {
++            let offset = Point {
++                x: f64::from(rect.origin.x),
++                y: f64::from(rect.origin.y),
++            };
++            self.scroll_offsets.insert(node_id, offset);
++            if let Some(node) = self.node_cache.get_mut(&node_id) {
++                node.scroll_offset = offset;
++            }
++        }
++    }
++
++    pub fn scroll_to(
++        &mut self,
++        node_id: NodeId,
++        x: f64,
++        y: f64,
++        _behavior: ScrollBehavior,
++    ) {
++        let offset = Point { x, y };
++        self.scroll_offsets.insert(node_id, offset);
++        if let Some(node) = self.node_cache.get_mut(&node_id) {
++            node.scroll_offset = offset;
++        }
++    }
++
++    pub fn set_focus_to(&mut self, node_id: NodeId) {
++        if self.node_cache.get(&node_id).is_none() {
++            return;
++        }
++        if let Some(prev) = self.focused_node.take()
++            && prev != node_id
++        {
++            if let Some(mut st) = self
++                .tree
++                .node(to_abi_node(prev))
++                .and_then(|n| match &n.kind {
++                    NodeKind::Element(e) => Some(e.state),
++                    _ => None,
++                })
++            {
++                st.remove(ElementState::FOCUS | ElementState::FOCUS_VISIBLE);
++                self.tree.set_element_state(to_abi_node(prev), st);
++            }
++            if let Some(w) = self.widgets.get_mut(&prev) {
++                w.focus_changed(false);
++            }
++        }
++        self.focused_node = Some(node_id);
++        if let Some(mut st) = self
++            .tree
++            .node(to_abi_node(node_id))
++            .and_then(|n| match &n.kind {
++                NodeKind::Element(e) => Some(e.state),
++                _ => None,
++            })
++        {
++            st.insert(ElementState::FOCUS | ElementState::FOCUS_VISIBLE);
++            self.tree.set_element_state(to_abi_node(node_id), st);
++        }
++        if let Some(w) = self.widgets.get_mut(&node_id) {
++            w.focus_changed(true);
++        }
++    }
++
++    pub fn clear_focus(&mut self) {
++        if let Some(prev) = self.focused_node.take() {
++            if let Some(mut st) = self
++                .tree
++                .node(to_abi_node(prev))
++                .and_then(|n| match &n.kind {
++                    NodeKind::Element(e) => Some(e.state),
++                    _ => None,
++                })
++            {
++                st.remove(ElementState::FOCUS | ElementState::FOCUS_VISIBLE);
++                self.tree.set_element_state(to_abi_node(prev), st);
++            }
++            if let Some(w) = self.widgets.get_mut(&prev) {
++                w.focus_changed(false);
++            }
++        }
++    }
++
++    pub fn get_focussed_node_id(&self) -> Option<NodeId> {
++        self.focused_node
++    }
++
++    pub fn poll_subdocuments(&mut self, _cx: Option<&Waker>) -> bool {
++        let mut changed = false;
++        for doc in self.sub_documents.values_mut() {
++            if doc.poll(None) {
++                changed = true;
++            }
++        }
++        changed
++    }
++
++    pub fn mutate(&mut self) -> DocumentMutator<'_> {
++        DocumentMutator { doc: self }
++    }
++
++    pub(crate) fn sync_node_view(&mut self, id: NodeId) {
++        let abi_id = to_abi_node(id);
++        let Some(dom_node) = self.tree.node(abi_id) else {
++            self.node_cache.remove(&id);
++            return;
++        };
++        let parent = self.tree.parent(abi_id).map(from_abi_node);
++        let children: Vec<NodeId> = self
++            .tree
++            .children(abi_id)
++            .iter()
++            .copied()
++            .map(from_abi_node)
++            .collect();
++        let existing_special = self
++            .node_cache
++            .get(&id)
++            .and_then(|n| n.element.as_ref())
++            .map(|e| e.special_data.clone())
++            .unwrap_or_default();
++        let existing_layout = self
++            .node_cache
++            .get(&id)
++            .map(|n| n.final_layout_metrics)
++            .unwrap_or_default();
++        let existing_scroll = self.scroll_offsets.get(&id).copied().unwrap_or_default();
++
++        let (element, text) = match &dom_node.kind {
++            NodeKind::Element(el) => {
++                let attrs = el
++                    .attrs
++                    .iter()
++                    .map(|a| Attribute {
++                        name: QualName {
++                            prefix: None,
++                            ns: Namespace(a.namespace_uri.clone().unwrap_or_default()),
++                            local: LocalName(a.local_name.clone()),
++                        },
++                        value: a.value.clone(),
++                    })
++                    .collect();
++                (
++                    Some(ElementDataView {
++                        name: QualName {
++                            prefix: el.prefix.clone(),
++                            ns: Namespace(el.namespace_uri.clone()),
++                            local: LocalName(el.tag_name.clone()),
++                        },
++                        attrs,
++                        special_data: existing_special,
++                    }),
++                    None,
++                )
++            }
++            NodeKind::Text(t) => (None, Some(t.clone())),
++            _ => (None, None),
++        };
++
++        self.node_cache.insert(
++            id,
++            Node {
++                id,
++                parent,
++                children,
++                element,
++                text,
++                scroll_offset: existing_scroll,
++                final_layout_metrics: existing_layout,
++            },
++        );
++    }
++
++    fn sync_inline_style_attr(&mut self, id: NodeId) {
++        let serialized = self.inline_styles.get(&id).map(|props| {
++            props
++                .iter()
++                .map(|(k, v)| format!("{k}: {v};"))
++                .collect::<Vec<_>>()
++                .join(" ")
++        });
++        let abi_id = to_abi_node(id);
++        match serialized {
++            Some(css) if !css.is_empty() => {
++                self.tree.set_attribute(abi_id, "style", None, Some(&css));
++            }
++            _ => {
++                self.tree.set_attribute(abi_id, "style", None, None);
++            }
++        }
++        self.sync_node_view(id);
++    }
++}
++
++fn media_from_viewport(vp: &Viewport) -> MediaEnvironment {
++    let (w, h) = vp.logical_size();
++    MediaEnvironment {
++        viewport_width_px: if w.is_finite() && w > 0.0 { w } else { 1280.0 },
++        viewport_height_px: if h.is_finite() && h > 0.0 { h } else { 720.0 },
++        device_pixel_ratio: vp.scale(),
++        prefers_color_scheme: match vp.color_scheme {
++            blitz_traits::shell::ColorScheme::Light => ColorSchemePreference::Light,
++            blitz_traits::shell::ColorScheme::Dark => ColorSchemePreference::Dark,
++        },
++        ..MediaEnvironment::default()
++    }
++}
++
++pub struct DocumentMutator<'a> {
++    pub doc: &'a mut CleanRoomDocument,
++}
++
++impl DocumentMutator<'_> {
++    pub fn create_element(&mut self, name: QualName, attrs: Vec<Attribute>) -> NodeId {
++        let ns = if name.ns.0.is_empty() {
++            None
++        } else {
++            Some(name.ns.0.as_str())
++        };
++        let abi_id = self.doc.tree.create_element(&name.local.0, ns);
++        for attr in attrs {
++            let ans = if attr.name.ns.0.is_empty() {
++                None
++            } else {
++                Some(attr.name.ns.0.as_str())
++            };
++            self.doc
++                .tree
++                .set_attribute(abi_id, &attr.name.local.0, ans, Some(&attr.value));
++        }
++        let nid = from_abi_node(abi_id);
++        self.doc.sync_node_view(nid);
++        self.doc.style_dirty = true;
++        nid
++    }
++
++    pub fn create_text_node(&mut self, value: &str) -> NodeId {
++        let abi_id = self.doc.tree.create_text(value);
++        let nid = from_abi_node(abi_id);
++        self.doc.sync_node_view(nid);
++        self.doc.style_dirty = true;
++        nid
++    }
++
++    pub fn deep_clone_node(&mut self, node: NodeId) -> NodeId {
++        let cloned_abi = self.doc.tree.deep_clone(to_abi_node(node));
++        let cloned = from_abi_node(cloned_abi);
++        self.sync_subtree(cloned);
++        self.doc.style_dirty = true;
++        cloned
++    }
++
++    fn sync_subtree(&mut self, root: NodeId) {
++        let mut stack = vec![root];
++        while let Some(nid) = stack.pop() {
++            self.doc.sync_node_view(nid);
++            for &cid in self.doc.tree.children(to_abi_node(nid)) {
++                stack.push(from_abi_node(cid));
++            }
++        }
++    }
++
++    pub fn child_ids(&self, parent: NodeId) -> Vec<NodeId> {
++        self.doc
++            .tree
++            .children(to_abi_node(parent))
++            .iter()
++            .copied()
++            .map(from_abi_node)
++            .collect()
++    }
++
++    pub fn append_children(&mut self, parent: NodeId, children: &[NodeId]) {
++        let p_abi = to_abi_node(parent);
++        for &ch in children {
++            let _ = self.doc.tree.append_child(p_abi, to_abi_node(ch));
++            self.doc.sync_node_view(ch);
++        }
++        self.doc.sync_node_view(parent);
++        self.doc.style_dirty = true;
++    }
++
++    pub fn insert_nodes_after(&mut self, anchor: NodeId, nodes: &[NodeId]) {
++        let a_abi = to_abi_node(anchor);
++        let Some(p_abi) = self.doc.tree.parent(a_abi) else {
++            return;
++        };
++        let next_sibling = {
++            let siblings = self.doc.tree.children(p_abi);
++            siblings
++                .iter()
++                .position(|&x| x == a_abi)
++                .and_then(|pos| siblings.get(pos + 1).copied())
++        };
++        for &n in nodes {
++            let _ = self
++                .doc
++                .tree
++                .insert_before(p_abi, to_abi_node(n), next_sibling);
++            self.doc.sync_node_view(n);
++        }
++        self.doc.sync_node_view(from_abi_node(p_abi));
++        self.doc.style_dirty = true;
++    }
++
++    pub fn insert_nodes_before(&mut self, anchor: NodeId, nodes: &[NodeId]) {
++        let a_abi = to_abi_node(anchor);
++        let Some(p_abi) = self.doc.tree.parent(a_abi) else {
++            return;
++        };
++        for &n in nodes {
++            let _ = self
++                .doc
++                .tree
++                .insert_before(p_abi, to_abi_node(n), Some(a_abi));
++            self.doc.sync_node_view(n);
++        }
++        self.doc.sync_node_view(from_abi_node(p_abi));
++        self.doc.style_dirty = true;
++    }
++
++    pub fn remove_and_drop_node(&mut self, node: NodeId) {
++        let mut subtree = Vec::new();
++        let mut stack = vec![node];
++        while let Some(cur) = stack.pop() {
++            subtree.push(cur);
++            for &cid in self.doc.tree.children(to_abi_node(cur)) {
++                stack.push(from_abi_node(cid));
++            }
++        }
++        let n_abi = to_abi_node(node);
++        if let Some(p_abi) = self.doc.tree.parent(n_abi) {
++            let _ = self.doc.tree.remove_child(p_abi, n_abi);
++            self.doc.sync_node_view(from_abi_node(p_abi));
++        }
++        for id in subtree {
++            if let Some(mut w) = self.doc.widgets.remove(&id) {
++                w.disconnected();
++            }
++            self.doc.sub_documents.remove(&id);
++            self.doc.inline_styles.remove(&id);
++            self.doc.node_cache.remove(&id);
++            self.doc.box_rects.remove(&id);
++            self.doc.scroll_offsets.remove(&id);
++            if self.doc.focused_node == Some(id) {
++                self.doc.focused_node = None;
++            }
++            if self.doc.hover_node == Some(id) {
++                self.doc.hover_node = None;
++            }
++        }
++        self.doc.style_dirty = true;
++    }
++
++    pub fn element_name(&self, node: NodeId) -> Option<QualName> {
++        self.doc
++            .node_cache
++            .get(&node)
++            .and_then(|n| n.element.as_ref())
++            .map(|e| e.name.clone())
++    }
++
++    pub fn set_attribute(&mut self, node: NodeId, name: QualName, value: &str) {
++        let ns = if name.ns.0.is_empty() {
++            None
++        } else {
++            Some(name.ns.0.as_str())
++        };
++        self.doc
++            .tree
++            .set_attribute(to_abi_node(node), &name.local.0, ns, Some(value));
++        self.doc.sync_node_view(node);
++        if name.local.0 == "value"
++            && let Some(cached) = self.doc.node_cache.get_mut(&node)
++            && let Some(el) = cached.element.as_mut()
++            && matches!(el.name.local.0.as_str(), "textarea" | "input")
++            && let SpecialElementData::TextInput(ref mut ti) = el.special_data
++        {
++            ti.editor.set_text(value);
++        }
++        self.doc.style_dirty = true;
++    }
++
++    pub fn clear_attribute(&mut self, node: NodeId, name: QualName) {
++        let ns = if name.ns.0.is_empty() {
++            None
++        } else {
++            Some(name.ns.0.as_str())
++        };
++        self.doc
++            .tree
++            .set_attribute(to_abi_node(node), &name.local.0, ns, None);
++        self.doc.sync_node_view(node);
++        self.doc.style_dirty = true;
++    }
++
++    pub fn set_style_property(&mut self, node: NodeId, prop: &str, value: &str) {
++        let entry = self.doc.inline_styles.entry(node).or_default();
++        if let Some(pair) = entry.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case(prop)) {
++            pair.1 = value.to_string();
++        } else {
++            entry.push((prop.to_string(), value.to_string()));
++        }
++        self.doc.sync_inline_style_attr(node);
++        self.doc.style_dirty = true;
++    }
++
++    pub fn remove_style_property(&mut self, node: NodeId, prop: &str) {
++        if let Some(entry) = self.doc.inline_styles.get_mut(&node) {
++            entry.retain(|(k, _)| !k.eq_ignore_ascii_case(prop));
++        }
++        self.doc.sync_inline_style_attr(node);
++        self.doc.style_dirty = true;
++    }
++
++    pub fn set_inner_html(&mut self, node: NodeId, html: &str) {
++        let target_abi = to_abi_node(node);
++        let existing: Vec<AbiNodeId> = self.doc.tree.children(target_abi).to_vec();
++        for ch in existing {
++            self.remove_and_drop_node(from_abi_node(ch));
++        }
++        let frag = parse_html_fragment(html, "div");
++        if let Some(frag_root) = frag.document_element() {
++            for &ch in frag.children(frag_root) {
++                let imported = self.import_from_tree(&frag, ch);
++                let _ = self.doc.tree.append_child(target_abi, imported);
++                self.sync_subtree(from_abi_node(imported));
++            }
++        }
++        self.doc.sync_node_view(node);
++        self.doc.style_dirty = true;
++    }
++
++    fn import_from_tree(&mut self, src: &DocumentTree, src_node: AbiNodeId) -> AbiNodeId {
++        match src.node(src_node).map(|n| &n.kind) {
++            Some(NodeKind::Element(el)) => {
++                let ns = if el.namespace_uri.is_empty() {
++                    None
++                } else {
++                    Some(el.namespace_uri.as_str())
++                };
++                let dst_id = self.doc.tree.create_element(&el.tag_name, ns);
++                for attr in &el.attrs {
++                    self.doc.tree.set_attribute(
++                        dst_id,
++                        &attr.local_name,
++                        attr.namespace_uri.as_deref(),
++                        Some(&attr.value),
++                    );
++                }
++                for &cid in src.children(src_node) {
++                    let child_dst = self.import_from_tree(src, cid);
++                    let _ = self.doc.tree.append_child(dst_id, child_dst);
++                }
++                dst_id
++            }
++            Some(NodeKind::Text(t)) => self.doc.tree.create_text(t),
++            _ => self.doc.tree.create_text(""),
++        }
++    }
++
++    pub fn set_node_text(&mut self, node: NodeId, value: &str) {
++        self.doc.tree.set_text(to_abi_node(node), value);
++        self.doc.sync_node_view(node);
++        self.doc.style_dirty = true;
++    }
++
++    pub fn set_custom_widget(&mut self, node: NodeId, widget: Box<dyn Widget>) {
++        if let Some(mut old) = self.doc.widgets.insert(node, widget) {
++            old.disconnected();
++        }
++    }
++
++    pub fn remove_custom_widget(&mut self, node: NodeId) {
++        if let Some(mut old) = self.doc.widgets.remove(&node) {
++            old.disconnected();
++        }
++    }
++
++    pub fn set_sub_document(&mut self, node: NodeId, sub_doc: Box<dyn Document>) {
++        self.doc.sub_documents.insert(node, sub_doc);
++    }
++
++    pub fn remove_sub_document(&mut self, node: NodeId) {
++        self.doc.sub_documents.remove(&node);
++    }
++}
++
++/// Clean-room event handler trait matching Aether's native event boundary.
++pub trait EventHandler {
++    fn handle_event(
++        &mut self,
++        chain: &[NodeId],
++        event: &mut DomEvent,
++        doc: &mut dyn Document,
++        event_state: &mut EventState,
++    );
++}
++
++struct InnerDocWrapper {
++    inner: Rc<RefCell<BaseDocument>>,
++}
++
++impl Document for InnerDocWrapper {
++    fn id(&self) -> usize {
++        self.inner.borrow().id()
++    }
++    fn inner(&self) -> DocGuard<'_> {
++        DocGuard::from_ref(self.inner.borrow())
++    }
++    fn inner_mut(&mut self) -> DocGuardMut<'_> {
++        DocGuardMut::from_ref_mut(self.inner.borrow_mut())
++    }
++    fn as_any_mut(&mut self) -> &mut dyn Any {
++        self
++    }
++}
++
++/// Clean-room W3C-style UI/DOM event driver replacing `blitz_dom::EventDriver`.
++pub struct EventDriver<'a, H: EventHandler> {
++    doc: &'a mut Rc<RefCell<BaseDocument>>,
++    handler: H,
++}
++
++impl<'a, H: EventHandler> EventDriver<'a, H> {
++    pub fn new(doc: &'a mut Rc<RefCell<BaseDocument>>, handler: H) -> Self {
++        Self { doc, handler }
++    }
++
++    pub fn flush_pending_events(&mut self) -> bool {
++        let pending = std::mem::take(&mut self.doc.borrow_mut().pending_events);
++        if pending.is_empty() {
++            return false;
++        }
++        for ev in pending {
++            self.handle_dom_event(ev);
++        }
++        true
++    }
++
++    pub fn handle_ui_event(&mut self, event: UiEvent) -> EventState {
++        let (target, dom_data) = match &event {
++            UiEvent::PointerMove(p) => {
++                let target = {
++                    let mut d = self.doc.borrow_mut();
++                    let hit = d.hit(p.coords.client_x, p.coords.client_y).map(|h| h.node_id);
++                    if d.hover_node != hit {
++                        if let Some(prev) = d.hover_node {
++                            if let Some(mut st) = d.tree.node(to_abi_node(prev)).and_then(|n| match &n.kind {
++                                NodeKind::Element(e) => Some(e.state),
++                                _ => None,
++                            }) {
++                                st.remove(ElementState::HOVER);
++                                d.tree.set_element_state(to_abi_node(prev), st);
++                            }
++                        }
++                        if let Some(next) = hit {
++                            if let Some(mut st) = d.tree.node(to_abi_node(next)).and_then(|n| match &n.kind {
++                                NodeKind::Element(e) => Some(e.state),
++                                _ => None,
++                            }) {
++                                st.insert(ElementState::HOVER);
++                                d.tree.set_element_state(to_abi_node(next), st);
++                            }
++                        }
++                        d.hover_node = hit;
++                    }
++                    hit
++                };
++                (target, DomEventData::PointerMove(p.clone()))
++            }
++            UiEvent::PointerDown(p) => {
++                let target = {
++                    let mut d = self.doc.borrow_mut();
++                    let hit = d.hit(p.coords.client_x, p.coords.client_y).map(|h| h.node_id);
++                    if let Some(t) = hit {
++                        d.set_focus_to(t);
++                    }
++                    d.hover_node = hit;
++                    hit
++                };
++                (target, DomEventData::PointerDown(p.clone()))
++            }
++            UiEvent::PointerUp(p) => {
++                let target = self
++                    .doc
++                    .borrow()
++                    .hit(p.coords.client_x, p.coords.client_y)
++                    .map(|h| h.node_id);
++                let mut state = EventState::default();
++                if let Some(t) = target {
++                    let mut up_ev = DomEvent::new(t, DomEventData::PointerUp(p.clone()));
++                    state = self.handle_dom_event(up_ev.clone());
++                    let mut click_ev = DomEvent::new(t, DomEventData::Click(p.clone()));
++                    let click_state = self.handle_dom_event(click_ev.clone());
++                    let _ = (&mut up_ev, &mut click_ev);
++                    state = state.merge(&click_state);
++                }
++                if let Some(t) = target
++                    && let Some((w, _)) = self.doc.borrow_mut().widget_for_node(t)
++                {
++                    w.handle_event(&event);
++                }
++                return state;
++            }
++            UiEvent::PointerCancel(p) => {
++                let target = self.doc.borrow().hover_node;
++                (target, DomEventData::PointerCancel(p.clone()))
++            }
++            UiEvent::PointerLeave(p) => {
++                let target = self.doc.borrow_mut().hover_node.take();
++                (target, DomEventData::PointerLeave(p.clone()))
++            }
++            UiEvent::Wheel(w) => {
++                let target = self
++                    .doc
++                    .borrow()
++                    .hit(w.coords.client_x, w.coords.client_y)
++                    .map(|h| h.node_id)
++                    .or_else(|| self.doc.borrow().get_focussed_node_id());
++                (target, DomEventData::Wheel(w.clone()))
++            }
++            UiEvent::KeyDown(k) => {
++                let target = self
++                    .doc
++                    .borrow()
++                    .get_focussed_node_id()
++                    .or_else(|| self.doc.borrow().tree.document_element().map(from_abi_node));
++                (target, DomEventData::KeyDown(k.clone()))
++            }
++            UiEvent::KeyUp(k) => {
++                let target = self
++                    .doc
++                    .borrow()
++                    .get_focussed_node_id()
++                    .or_else(|| self.doc.borrow().tree.document_element().map(from_abi_node));
++                (target, DomEventData::KeyUp(k.clone()))
++            }
++            UiEvent::Ime(ime) => {
++                let target = self
++                    .doc
++                    .borrow()
++                    .get_focussed_node_id()
++                    .or_else(|| self.doc.borrow().tree.document_element().map(from_abi_node));
++                (target, DomEventData::Ime(ime.clone()))
++            }
++            UiEvent::AppleStandardKeybinding(cmd) => {
++                let target = self.doc.borrow().get_focussed_node_id();
++                (target, DomEventData::AppleStandardKeybinding(cmd.clone()))
++            }
++        };
++
++        let Some(target_id) = target else {
++            return EventState::default();
++        };
++
++        if let Some((w, _)) = self.doc.borrow_mut().widget_for_node(target_id) {
++            w.handle_event(&event);
++        }
++
++        let dom_event = DomEvent::new(target_id, dom_data);
++        let mut state = self.handle_dom_event(dom_event);
++
++        if let UiEvent::Ime(ime) = &event {
++            let ime_state = match ime {
++                BlitzImeEvent::Commit(committed) => {
++                    let current_val = self
++                        .doc
++                        .borrow()
++                        .get_node(target_id)
++                        .and_then(|n| n.element_data())
++                        .and_then(|e| e.text_input_data())
++                        .map(|t| t.editor.text().to_string())
++                        .unwrap_or_default();
++                    let before_ev = DomEvent::new(
++                        target_id,
++                        DomEventData::BeforeInput(BlitzBeforeInputEvent {
++                            input_type: "insertText".into(),
++                            data: Some(committed.clone()),
++                            is_composing: false,
++                            value: current_val,
++                        }),
++                    );
++                    let before_state = self.handle_dom_event(before_ev);
++                    if !before_state.is_cancelled() {
++                        let new_val = {
++                            let mut d = self.doc.borrow_mut();
++                            d.node_cache
++                                .get_mut(&target_id)
++                                .and_then(|n| n.element.as_mut())
++                                .and_then(|e| match &mut e.special_data {
++                                    SpecialElementData::TextInput(ti) => {
++                                        let mut updated = ti.editor.text().to_string();
++                                        updated.push_str(committed);
++                                        ti.editor.set_text(&updated);
++                                        Some(updated)
++                                    }
++                                    SpecialElementData::None => None,
++                                })
++                        };
++                        if let Some(value) = new_val {
++                            let input_ev = DomEvent::new(
++                                target_id,
++                                DomEventData::Input(BlitzInputEvent { value }),
++                            );
++                            before_state.merge(&self.handle_dom_event(input_ev))
++                        } else {
++                            before_state
++                        }
++                    } else {
++                        before_state
++                    }
++                }
++                BlitzImeEvent::DeleteSurrounding {
++                    before_bytes,
++                    after_bytes: _,
++                } if *before_bytes > 0 => {
++                    let new_val = {
++                        let mut d = self.doc.borrow_mut();
++                        d.node_cache
++                            .get_mut(&target_id)
++                            .and_then(|n| n.element.as_mut())
++                            .and_then(|e| match &mut e.special_data {
++                                SpecialElementData::TextInput(ti) => {
++                                    let current = ti.editor.text().to_string();
++                                    if *before_bytes <= current.len() {
++                                        let cut = current.len() - *before_bytes;
++                                        if current.is_char_boundary(cut) {
++                                            let updated = current[..cut].to_string();
++                                            ti.editor.set_text(&updated);
++                                            Some(updated)
++                                        } else {
++                                            None
++                                        }
++                                    } else {
++                                        None
++                                    }
++                                }
++                                SpecialElementData::None => None,
++                            })
++                    };
++                    if let Some(value) = new_val {
++                        let input_ev = DomEvent::new(
++                            target_id,
++                            DomEventData::Input(BlitzInputEvent { value }),
++                        );
++                        self.handle_dom_event(input_ev)
++                    } else {
++                        EventState::default()
++                    }
++                }
++                _ => EventState::default(),
++            };
++            state = state.merge(&ime_state);
++        }
++
++        state
++    }
++
++    pub fn handle_dom_event(&mut self, mut event: DomEvent) -> EventState {
++        let chain = self.doc.borrow().node_chain(event.target);
++        let mut state = EventState::default();
++        let mut wrapper = InnerDocWrapper {
++            inner: Rc::clone(self.doc),
++        };
++        self.handler
++            .handle_event(&chain, &mut event, &mut wrapper, &mut state);
++        state
++    }
++}
+diff --git a/packages/native-dom/src/events.rs b/packages/native-dom/src/events.rs
+index d096ec17..01818c74 100644
+--- a/packages/native-dom/src/events.rs
++++ b/packages/native-dom/src/events.rs
+@@ -32,7 +32,7 @@ use aether_html::{
+         InteractionElementOffset, InteractionLocation, ModifiersInteraction, PointerInteraction,
+     },
+ };
+-use blitz_dom::{
++use crate::clean_room_doc::{
+     BaseDocument, Node, ScrollBehavior as BlitzScrollBehavior,
+     ScrollLogicalPosition as BlitzScrollLogicalPosition,
+ };
+diff --git a/packages/native-dom/src/lib.rs b/packages/native-dom/src/lib.rs
+index 7c19b92f..75c675e8 100644
+--- a/packages/native-dom/src/lib.rs
++++ b/packages/native-dom/src/lib.rs
+@@ -1,34 +1,32 @@
+ #![cfg_attr(docsrs, feature(doc_cfg))]
+ 
+-//! Core headless native renderer for Aether.
+-//!
+-//! ## Feature flags
+-//!  - `default`: Enables the features listed below.
+-//!  - `accessibility`: Enables [`accesskit`](https://docs.rs/accesskit/latest/accesskit/) accessibility support.
+-//!  - `hot-reload`: Enables hot-reloading of Aether RSX.
+-//!  - `menu`: Enables the [`muda`](https://docs.rs/muda/latest/muda/) menubar.
+-//!  - `tracing`: Enables tracing support.
++//! Core headless native renderer for Aether backed by clean-room
++//! `dom-core`, `css-cascade`, `layout-fc`, and `css-layout-bridge`.
+ 
+ mod aether_document;
++pub mod clean_room_doc;
+ mod events;
+ mod mutation_buffer;
+ mod mutation_writer;
+ mod write_once_attr;
++
+ pub use aether_document::AetherDocument;
+-pub use blitz_dom::DocumentConfig;
++pub use clean_room_doc::{
++    Attribute, BaseDocument, CleanRoomDocument, ComputedStyles, DocGuard, DocGuardMut, Document,
++    DocumentConfig, DocumentMutator, EventDriver, EventHandler, FontContext, IntrinsicSizes,
++    LocalName, Namespace, Node, NodeId, QualName, ScrollBehavior, ScrollLogicalPosition,
++    SpecialElementData, TextInputData, Widget, build_single_font_ctx,
++};
+ pub use events::{
+     NativeClipboardData, NativeToggleData, NodeHandle, UnsupportedNativeEvent,
+     native_event_support, synthetic_click_event, synthetic_form_event,
+ };
+ pub use write_once_attr::{CustomWidgetAttr, SubDocumentAttr};
+ 
+-pub use blitz_dom::NodeId;
+-use blitz_dom::{LocalName, Namespace, QualName, ns};
+-
+ pub(crate) fn qual_name(local_name: &str, namespace: Option<&str>) -> QualName {
+     QualName {
+         prefix: None,
+-        ns: namespace.map(Namespace::from).unwrap_or(ns!(html)),
++        ns: Namespace::from(namespace.unwrap_or("http://www.w3.org/1999/xhtml")),
+         local: LocalName::from(local_name),
+     }
+ }
+diff --git a/packages/native-dom/src/mutation_writer.rs b/packages/native-dom/src/mutation_writer.rs
+index 43fd64e7..a1454ff9 100644
+--- a/packages/native-dom/src/mutation_writer.rs
++++ b/packages/native-dom/src/mutation_writer.rs
+@@ -3,7 +3,7 @@ use crate::{
+     NodeId, mutation_buffer::MutationBuffer, qual_name, trace, write_once_attr::WriteOnceAttr,
+ };
+ use aether_core::{BorrowedAttributeValue, ElementId, WriteMutations};
+-use blitz_dom::{BaseDocument, Document, DocumentMutator, Widget};
++use crate::clean_room_doc::{BaseDocument, Document, DocumentMutator, Widget};
+ use blitz_traits::events::DomEventKind;
+ use std::str::FromStr as _;
+ 
+@@ -603,9 +603,8 @@ fn is_bool_attr(name: &str) -> bool {
+ 
+ #[cfg(test)]
+ mod tests {
+-    use crate::{AetherDocument, DocumentConfig};
++    use crate::{AetherDocument, DocumentConfig, LocalName};
+     use aether::prelude::*;
+-    use blitz_dom::LocalName;
+ 
+     fn build(app: fn() -> Element) -> AetherDocument {
+         let mut doc = AetherDocument::new(VirtualDom::new(app), DocumentConfig::default());
+diff --git a/packages/native-dom/src/textarea_value.rs b/packages/native-dom/src/textarea_value.rs
+index 75df6a3d..25c6757c 100644
+--- a/packages/native-dom/src/textarea_value.rs
++++ b/packages/native-dom/src/textarea_value.rs
+@@ -1,5 +1,7 @@
+-//! Aether controlled textarea values at the native DOM/Blitz layout boundary.
+-use blitz_dom::{BaseDocument, NodeId};
++//! Aether controlled textarea values at the clean-room native DOM/layout boundary.
++use crate::clean_room_doc::{
++    BaseDocument, LocalName, Node, NodeId, SpecialElementData, TextInputData,
++};
+ 
+ pub(super) fn rehydrate_clone(doc: &mut BaseDocument, cloned: NodeId) {
+     // TextInputData::clone starts with an empty editor. Only explicit controlled
+@@ -8,8 +10,8 @@ pub(super) fn rehydrate_clone(doc: &mut BaseDocument, cloned: NodeId) {
+         let node = doc.get_node_mut(id).unwrap();
+         let value = node
+             .element_data()
+-            .filter(|el| el.name.local == blitz_dom::local_name!("textarea"))
+-            .and_then(|el| el.attr(blitz_dom::local_name!("value")))
++            .filter(|el| el.name.local == LocalName::from("textarea"))
++            .and_then(|el| el.attr(LocalName::from("value")))
+             .map(str::to_owned);
+         if let Some(value) = value {
+             seed_editor(node, &value, true);
+@@ -20,18 +22,18 @@ pub(super) fn rehydrate_clone(doc: &mut BaseDocument, cloned: NodeId) {
+ /// multiline editor from child text during its first layout. Seed that editor
+ /// before layout; subsequent updates use Blitz's normal value setter. Leave
+ /// uncontrolled textareas and all other element/editor types unchanged.
+-pub(super) fn seed_editor(node: &mut blitz_dom::Node, value: &str, cloned: bool) {
++pub(super) fn seed_editor(node: &mut Node, value: &str, cloned: bool) {
+     let Some(element) = node.element_data_mut() else {
+         return;
+     };
+-    if element.name.local != blitz_dom::local_name!("textarea")
++    if element.name.local != LocalName::from("textarea")
+         || (!cloned && element.text_input_data().is_some())
+     {
+         return;
+     }
+-    let mut input = blitz_dom::node::TextInputData::new(true);
++    let mut input = TextInputData::new(true);
+     input.editor.set_text(value);
+-    element.special_data = blitz_dom::node::SpecialElementData::TextInput(input);
++    element.special_data = SpecialElementData::TextInput(input);
+ }
+ 
+ #[cfg(test)]
+diff --git a/packages/native-dom/src/write_once_attr.rs b/packages/native-dom/src/write_once_attr.rs
+index 836f1e6b..7d982951 100644
+--- a/packages/native-dom/src/write_once_attr.rs
++++ b/packages/native-dom/src/write_once_attr.rs
+@@ -1,7 +1,7 @@
+ use std::{cell::RefCell, rc::Rc, sync::atomic::AtomicUsize};
+ 
++use crate::clean_room_doc::{Document, Widget};
+ use aether_core::{AttributeValue, IntoAttributeValue};
+-use blitz_dom::{Document, Widget};
+ 
+ #[derive(Clone, PartialEq)]
+ pub struct SubDocumentAttr(WriteOnceAttr<Box<dyn Document>>);
+diff --git a/packages/native/Cargo.toml b/packages/native/Cargo.toml
+index e89e7fc7..977d1f2d 100644
+--- a/packages/native/Cargo.toml
++++ b/packages/native/Cargo.toml
+@@ -3,7 +3,7 @@ name = "aether-native"
+ version = { workspace = true }
+ authors = ["Timothy Charles Holborn <timothy.holborn@gmail.com>"]
+ edition = "2024"
+-description = "Native Blitz/Etalon renderer for the Aether toolkit (not an application)"
++description = "Clean-room Native DOM/CSS/Etalon renderer for the Aether toolkit (not an application)"
+ license = "CC-BY-NC-ND-4.0"
+ repository = "https://github.com/mediaprophet/Aether"
+ homepage = "https://github.com/mediaprophet/Aether"
+@@ -13,24 +13,19 @@ keywords = ["dom", "ui", "gui", "react"]
+ default = ["accessibility", "hot-reload", "net", "html", "svg", "system-fonts", "clipboard", "file-dialog", "vello-hybrid", "woff", "text-transform-icu", "apple-font-embolden"]
+ prelude = ["dep:aether-core-macro", "dep:aether-hooks", "dep:aether-signals", "dep:aether-stores", "dep:manganis"]
+ 
+-# DOM features
+-svg = ["blitz-dom/svg", "blitz-paint/svg"]
+-floats = ["blitz-dom/floats"]
+-autofocus = ["blitz-dom/autofocus"]
+-system-fonts = ["blitz-dom/system-fonts"]
+-# complex-scripts: enable dictionary-based line-breaking
+-complex-scripts = ["blitz-dom/complex-scripts"]
+-# WOFF/WOFF2 decoder. Default-on so wasm callers (which can't use system fonts)
+-# can bundle compressed fonts without extra setup.
+-woff = ["blitz-dom/woff"]
+-text-transform-icu = ["blitz-dom/text-transform-icu"]
+-writing-mode = ["blitz-dom/writing-mode", "aether-native-dom/writing-mode"]
+-
+-# Shell Features
+-clipboard = ["blitz-shell/clipboard"]
+-file-dialog = ["blitz-shell/file-dialog"]
+-accessibility = ["blitz-shell/accessibility", "blitz-dom/accessibility"]
+-data-uri = ["blitz-shell/data-uri"]
++# DOM / Shell capability markers preserved for host compatibility
++svg = ["aether-native-dom/svg"]
++floats = ["aether-native-dom/floats"]
++autofocus = ["aether-native-dom/autofocus"]
++system-fonts = ["aether-native-dom/system-fonts"]
++complex-scripts = ["aether-native-dom/complex-scripts"]
++woff = ["aether-native-dom/woff"]
++text-transform-icu = ["aether-native-dom/text-transform-icu"]
++writing-mode = ["aether-native-dom/writing-mode"]
++clipboard = []
++file-dialog = []
++accessibility = ["aether-native-dom/accessibility"]
++data-uri = []
+ 
+ # Renderer features
+ vello = ["dep:anyrender_vello", "dep:etalon-context", "dep:etalon"]
+@@ -46,9 +41,9 @@ vello-cpu-base = ["dep:anyrender_vello_cpu"]
+ # Software presentation after a native renderer initialization failure.
+ gpu-cpu-fallback = ["dep:anyrender_vello_cpu", "anyrender_vello_cpu/softbuffer_window_renderer"]
+ 
+-font-embolden = ["blitz-paint/font-embolden"]
+-apple-font-embolden = ["blitz-paint/apple-font-embolden"]
+-scrollbars = ["blitz-paint/scrollbars"]
++font-embolden = []
++apple-font-embolden = []
++scrollbars = []
+ 
+ # Browser engine for Aether-hosted apps is Chora (copied-frame sibling worker).
+ # Off by default so B1a window/lifecycle does not link the engine or require
+@@ -56,34 +51,35 @@ scrollbars = ["blitz-paint/scrollbars"]
+ chora = ["dep:aether-chora-client"]
+ 
+ # Other features
+-# No-op on wasm32 (blitz_net::Provider needs tokio's threaded runtime); launch_cfg
+-# falls back to the in-process AetherNativeNetProvider there.
+ net = ["dep:tokio", "dep:blitz-net"]
+-html = ["dep:blitz-html"]
++html = []
+ 
+ # Dev
+ hot-reload = ["dep:aether-devtools"]
+ 
+ # Debug/Logging
+ log-times = ["log-phase-times", "log-frame-times"]
+-log-phase-times = ["blitz-dom/log-phase-times"]
++log-phase-times = []
+ log-frame-times = [
+   "anyrender_vello_cpu?/log_frame_times",
+   "anyrender_vello?/log_frame_times",
+   "anyrender_vello_hybrid?/log_frame_times",
+   "anyrender_skia?/log_frame_times",
+ ]
+-tracing = ["dep:tracing", "aether-native-dom/tracing", "blitz-shell/tracing", "blitz-dom/tracing", "blitz-html?/tracing", "blitz-net?/tracing"]
++tracing = ["dep:tracing", "aether-native-dom/tracing", "blitz-net?/tracing"]
+ 
+ [dependencies]
+-# Blitz dependencies
+-blitz-dom = { workspace = true, features = ["custom-widget"] }
+-blitz-html = { workspace = true, optional = true }
+-# Painting is required by the shell even without SVG. Match the DOM's custom
+-# widget support in every renderer profile, including minimal CPU builds.
+-blitz-paint = { workspace = true, features = ["custom-widget"] }
++# Clean-room browser DOM/CSS/Layout stack (0 MPL-2.0)
++browser-abi = { workspace = true }
++css-cascade = { workspace = true }
++dom-core = { workspace = true }
++layout-fc = { workspace = true }
++css-layout-bridge = { workspace = true }
++parley = { workspace = true }
++data-url = { workspace = true }
++
++# Clean-room trait interop (MIT OR Apache-2.0)
+ blitz-traits = { workspace = true }
+-blitz-shell = { workspace = true, features = ["custom-widget"] }
+ 
+ # AnyRender dependencies
+ anyrender = { workspace = true }
+diff --git a/packages/native/src/aether_application.rs b/packages/native/src/aether_application.rs
+index 3ec614b7..cec98a05 100644
+--- a/packages/native/src/aether_application.rs
++++ b/packages/native/src/aether_application.rs
+@@ -1,7 +1,7 @@
++use crate::native_shell::{BlitzApplication, BlitzShellProxy, View};
+ use aether_core::{ScopeId, provide_context};
+ use aether_history::{History, MemoryHistory};
+-use blitz_dom::BaseDocument;
+-use blitz_shell::{BlitzApplication, BlitzShellProxy, View};
++use aether_native_dom::BaseDocument;
+ use std::sync::Arc;
+ use std::{cell::RefCell, collections::HashMap, rc::Rc};
+ use winit::application::ApplicationHandler;
+diff --git a/packages/native/src/assets.rs b/packages/native/src/assets.rs
+index f29b1381..83c45094 100644
+--- a/packages/native/src/assets.rs
++++ b/packages/native/src/assets.rs
+@@ -1,4 +1,9 @@
+-use blitz_shell::BlitzShellProxy;
++use crate::native_shell::BlitzShellProxy;
++#[cfg(all(
++    feature = "data-uri",
++    any(not(feature = "net"), target_arch = "wasm32")
++))]
++use crate::native_shell::DataUriNetProvider;
+ use std::sync::Arc;
+ 
+ use blitz_traits::net::{CompletionHandler, NetError, NetHandler, NetProvider, Request};
+@@ -32,7 +37,7 @@ impl AetherNativeNetProvider {
+             feature = "data-uri",
+             any(not(feature = "net"), target_arch = "wasm32")
+         ))]
+-        let inner_net_provider = Some(blitz_shell::DataUriNetProvider::shared(net_waker.clone()));
++        let inner_net_provider = Some(DataUriNetProvider::shared(net_waker.clone()));
+         #[cfg(all(
+             not(feature = "data-uri"),
+             any(not(feature = "net"), target_arch = "wasm32")
+diff --git a/packages/native/src/chora_frame.rs b/packages/native/src/chora_frame.rs
+index 3d46630d..3e32552a 100644
+--- a/packages/native/src/chora_frame.rs
++++ b/packages/native/src/chora_frame.rs
+@@ -9,8 +9,8 @@ use aether_chora_client::{
+         WireKeyEvent, WireKeyState, WirePointerEvent, WireWheelEvent,
+     },
+ };
++use aether_native_dom::{ComputedStyles, Widget};
+ use anyrender::{PaintScene, RenderContext, Scene};
+-use blitz_dom::{Widget, node::ComputedStyles};
+ use blitz_traits::events::{
+     BlitzImeEvent, BlitzPointerEvent, BlitzWheelDelta, MouseEventButton, UiEvent,
+ };
+diff --git a/packages/native/src/config.rs b/packages/native/src/config.rs
+index 57e35d97..889aa55d 100644
+--- a/packages/native/src/config.rs
++++ b/packages/native/src/config.rs
+@@ -1,6 +1,6 @@
+ use aether_core::LaunchConfig;
++use aether_native_dom::FontContext;
+ use anyrender::CompositeAlphaMode;
+-use blitz_dom::FontContext;
+ use peniko::Color;
+ use winit::window::WindowAttributes;
+ 
+diff --git a/packages/native/src/contexts.rs b/packages/native/src/contexts.rs
+index 2a1e3f92..e00dce9c 100644
+--- a/packages/native/src/contexts.rs
++++ b/packages/native/src/contexts.rs
+@@ -1,5 +1,5 @@
++use crate::native_shell::{BlitzShellEvent, BlitzShellProxy};
+ use aether_document::{Document, NoOpDocument};
+-use blitz_shell::{BlitzShellEvent, BlitzShellProxy};
+ use winit::window::WindowId;
+ 
+ use crate::{AetherNativeEvent, AetherNativeWindowRenderer, Config, RendererOptions, WindowConfig};
+diff --git a/packages/native/src/hooks.rs b/packages/native/src/hooks.rs
+index 13fffc66..1bf0e9fa 100644
+--- a/packages/native/src/hooks.rs
++++ b/packages/native/src/hooks.rs
+@@ -3,7 +3,7 @@ use crate::event_handlers::{WindowEventHandlers, WinitEventHandlerId};
+ use aether_core::{
+     Runtime, consume_context, current_scope_id, try_consume_context, use_hook_with_cleanup,
+ };
+-use blitz_dom::BaseDocument;
++use aether_native_dom::BaseDocument;
+ use std::{cell::RefCell, rc::Rc};
+ use winit::{
+     event::{ElementState, WindowEvent},
+diff --git a/packages/native/src/lib.rs b/packages/native/src/lib.rs
+index 7b2bcb64..82ed9a2b 100644
+--- a/packages/native/src/lib.rs
++++ b/packages/native/src/lib.rs
+@@ -38,6 +38,8 @@ pub mod emf_hud_substrate;
+ mod event_handlers;
+ mod hooks;
+ mod link_handler;
++pub mod native_shell;
++pub mod paint_bridge;
+ pub mod viewport;
+ mod window_role;
+ 
+@@ -70,7 +72,7 @@ pub use peniko::Color;
+ #[cfg_attr(docsrs, doc(cfg(target_os = "android")))]
+ /// Set the current [`AndroidApp`](android_activity::AndroidApp).
+ pub fn set_android_app(app: android_activity::AndroidApp) {
+-    blitz_shell::set_android_app(app);
++    native_shell::set_android_app(app);
+ }
+ 
+ #[cfg(target_os = "android")]
+@@ -78,7 +80,7 @@ pub fn set_android_app(app: android_activity::AndroidApp) {
+ /// Get the current [`AndroidApp`](android_activity::AndroidApp).
+ /// This will panic if the android activity has not been setup with [`set_android_app`].
+ pub fn current_android_app() -> android_activity::AndroidApp {
+-    blitz_shell::current_android_app()
++    native_shell::current_android_app()
+ }
+ 
+ #[cfg(target_os = "android")]
+@@ -91,7 +93,6 @@ pub use {
+     etalon_context::DeviceHandle,
+ };
+ 
+-pub use blitz_dom::{FontContext, Widget, build_single_font_ctx};
+ pub use config::Config;
+ pub use emf_hud_substrate::{
+     EmfFieldCell, EtalonEmfUiSubstrate, HudEmfStandpoint, HudEpistemicClass, HudVertex,
+@@ -110,8 +111,8 @@ pub use winit::dpi::{LogicalSize, PhysicalSize};
+ pub use winit::window::WindowAttributes;
+ 
+ use aether_core::{ComponentFunction, Element, VirtualDom, consume_context, use_hook};
+-use blitz_shell::{BlitzShellEvent, BlitzShellProxy, WindowConfig};
+ use link_handler::AetherNativeNavigationProvider;
++use native_shell::{BlitzShellEvent, BlitzShellProxy, HtmlProvider, WindowConfig};
+ use std::any::Any;
+ use std::sync::Arc;
+ use winit::{
+@@ -406,7 +407,7 @@ pub(crate) fn build_window(
+ 
+     #[cfg(feature = "html")]
+     let html_parser_provider = {
+-        let html_parser = Arc::new(blitz_html::HtmlProvider) as _;
++        let html_parser = Arc::new(HtmlProvider) as Arc<dyn Any + Send + Sync>;
+         vdom.provide_root_context(Arc::clone(&html_parser));
+         Some(html_parser)
+     };
+diff --git a/packages/native/src/native_shell.rs b/packages/native/src/native_shell.rs
+new file mode 100644
+index 00000000..82bd339a
+--- /dev/null
++++ b/packages/native/src/native_shell.rs
+@@ -0,0 +1,589 @@
++//! Clean-room `winit` shell, window lifecycle, data-URI net provider, and HTML provider
++//! replacing `blitz-shell` and `blitz-html` with zero MPL-2.0 dependencies.
++
++use std::any::Any;
++use std::collections::HashMap;
++use std::sync::Arc;
++use std::sync::mpsc::{Receiver, Sender, channel};
++
++use aether_native_dom::Document;
++use anyrender::{PaintScene, RenderContext, WindowHandle, WindowRenderer};
++use blitz_traits::events::{
++    BlitzKeyEvent, BlitzPointerEvent, BlitzPointerId, BlitzWheelDelta, BlitzWheelEvent,
++    KeyState, MouseEventButton, MouseEventButtons, PointerCoords, PointerDetails, UiEvent,
++};
++use blitz_traits::net::{NetError, NetHandler, NetProvider, NetWaker, Request};
++use blitz_traits::shell::{ColorScheme, ShellProvider, Viewport};
++use keyboard_types::{Code, Key, Location, Modifiers};
++use winit::dpi::PhysicalSize;
++use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
++use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
++use winit::window::{Window, WindowAttributes, WindowId};
++
++use crate::paint_bridge::paint_document_to_scene;
++
++/// Clean-room shell event channel replacing `blitz_shell::BlitzShellEvent`.
++pub enum NativeShellEvent {
++    Embedder(Box<dyn Any + Send>),
++    CloseWindow { window_id: WindowId },
++    RedrawWindow { window_id: WindowId },
++    WakeUp,
++}
++
++impl NativeShellEvent {
++    pub fn embedder_event<T: Any + Send>(event: T) -> Self {
++        Self::Embedder(Box::new(event))
++    }
++}
++
++pub type BlitzShellEvent = NativeShellEvent;
++
++/// Clean-room event-loop proxy replacing `blitz_shell::BlitzShellProxy`.
++#[derive(Clone)]
++pub struct NativeShellProxy {
++    winit_proxy: EventLoopProxy,
++    tx: Sender<NativeShellEvent>,
++}
++
++impl NativeShellProxy {
++    pub fn new(winit_proxy: EventLoopProxy) -> (Self, Receiver<NativeShellEvent>) {
++        let (tx, rx) = channel();
++        (Self { winit_proxy, tx }, rx)
++    }
++
++    pub fn send_event(&self, event: NativeShellEvent) {
++        let _ = self.tx.send(event);
++        self.winit_proxy.wake_up();
++    }
++
++    pub fn wake_up(&self) {
++        let _ = self.tx.send(NativeShellEvent::WakeUp);
++        self.winit_proxy.wake_up();
++    }
++}
++
++impl NetWaker for NativeShellProxy {
++    fn wake(&self, _doc_id: usize) {
++        self.wake_up();
++    }
++}
++
++pub type BlitzShellProxy = NativeShellProxy;
++
++pub struct WindowShellProvider {
++    window: Arc<dyn Window>,
++    proxy: NativeShellProxy,
++}
++
++impl ShellProvider for WindowShellProvider {
++    fn request_redraw(&self) {
++        self.window.request_redraw();
++    }
++
++    fn set_window_title(&self, title: String) {
++        self.window.set_title(&title);
++    }
++
++    #[allow(deprecated)]
++    fn set_ime_enabled(&self, is_enabled: bool) {
++        self.window.set_ime_allowed(is_enabled);
++    }
++
++    fn request_window_close(&self) {
++        self.proxy.send_event(NativeShellEvent::CloseWindow {
++            window_id: self.window.id(),
++        });
++    }
++
++    fn set_window_minimized(&self, minimized: bool) {
++        self.window.set_minimized(minimized);
++    }
++
++    fn set_window_maximized(&self, maximized: bool) {
++        self.window.set_maximized(maximized);
++    }
++
++    fn is_window_maximized(&self) -> bool {
++        self.window.is_maximized()
++    }
++
++    fn set_window_decorations(&self, decorations: bool) {
++        self.window.set_decorations(decorations);
++    }
++
++    fn drag_window(&self) {
++        let _ = self.window.drag_window();
++    }
++}
++
++struct WinitWindowHandleAdapter(Arc<dyn Window>);
++
++impl winit::raw_window_handle::HasWindowHandle for WinitWindowHandleAdapter {
++    fn window_handle(
++        &self,
++    ) -> Result<
++        winit::raw_window_handle::WindowHandle<'_>,
++        winit::raw_window_handle::HandleError,
++    > {
++        self.0.window_handle()
++    }
++}
++
++impl winit::raw_window_handle::HasDisplayHandle for WinitWindowHandleAdapter {
++    fn display_handle(
++        &self,
++    ) -> Result<
++        winit::raw_window_handle::DisplayHandle<'_>,
++        winit::raw_window_handle::HandleError,
++    > {
++        self.0.display_handle()
++    }
++}
++
++pub struct WindowConfig<R: WindowRenderer> {
++    pub doc: Box<dyn Document>,
++    pub renderer: R,
++    pub attributes: WindowAttributes,
++}
++
++impl<R: WindowRenderer> WindowConfig<R> {
++    pub fn with_attributes(
++        doc: Box<dyn Document>,
++        renderer: R,
++        attributes: WindowAttributes,
++    ) -> Self {
++        Self {
++            doc,
++            renderer,
++            attributes,
++        }
++    }
++}
++
++pub struct NativeView<R: WindowRenderer> {
++    pub doc: Box<dyn Document>,
++    pub renderer: R,
++    pub window: Arc<dyn Window>,
++    pub is_visible: bool,
++    proxy: NativeShellProxy,
++    cursor_pos: (f32, f32),
++    modifiers: Modifiers,
++    buttons: MouseEventButtons,
++    paint_cx: crate::paint_bridge::PaintTextCache,
++}
++
++pub type View<R> = NativeView<R>;
++
++impl<R: WindowRenderer + Clone> NativeView<R> {
++    pub fn init(
++        mut config: WindowConfig<R>,
++        event_loop: &dyn ActiveEventLoop,
++        proxy: &NativeShellProxy,
++    ) -> Self {
++        let window: Arc<dyn Window> = Arc::from(
++            event_loop
++                .create_window(config.attributes)
++                .expect("failed to create native winit window"),
++        );
++        let shell: Arc<dyn ShellProvider> = Arc::new(WindowShellProvider {
++            window: Arc::clone(&window),
++            proxy: proxy.clone(),
++        });
++        let size = window.surface_size();
++        let scale = window.scale_factor() as f32;
++        {
++            let mut doc_guard = config.doc.inner_mut();
++            doc_guard.set_shell_provider(shell);
++            doc_guard.set_viewport(Viewport::new(
++                size.width.max(1),
++                size.height.max(1),
++                scale.max(0.5),
++                ColorScheme::Light,
++            ));
++        }
++
++        Self {
++            doc: config.doc,
++            renderer: config.renderer,
++            window,
++            is_visible: true,
++            proxy: proxy.clone(),
++            cursor_pos: (0.0, 0.0),
++            modifiers: Modifiers::empty(),
++            buttons: MouseEventButtons::None,
++            paint_cx: crate::paint_bridge::PaintTextCache::new(),
++        }
++    }
++
++    pub fn window_id(&self) -> WindowId {
++        self.window.id()
++    }
++
++    pub fn downcast_doc_mut<T: Document>(&mut self) -> &mut T {
++        self.doc
++            .as_any_mut()
++            .downcast_mut::<T>()
++            .expect("document downcast failed")
++    }
++
++    pub fn resume(&mut self) {
++        let size = self.window.surface_size();
++        let w = size.width.max(1);
++        let h = size.height.max(1);
++        let handle: Arc<dyn WindowHandle> = Arc::new(WinitWindowHandleAdapter(Arc::clone(&self.window)));
++        let proxy = self.proxy.clone();
++        let window_id = self.window.id();
++        self.renderer.resume(handle, w, h, move || {
++            proxy.send_event(NativeShellEvent::RedrawWindow { window_id });
++        });
++        let _ = self.renderer.complete_resume();
++        let mut guard = self.doc.inner_mut();
++        for (_, widget) in guard.widgets_mut() {
++            widget.can_create_surfaces(&mut self.renderer as &mut dyn RenderContext);
++        }
++    }
++
++    pub fn suspend(&mut self) {
++        {
++            let mut guard = self.doc.inner_mut();
++            for (_, widget) in guard.widgets_mut() {
++                widget.destroy_surfaces();
++            }
++        }
++        self.renderer.suspend();
++    }
++
++    pub fn request_redraw(&self) {
++        self.window.request_redraw();
++    }
++
++    pub fn poll(&mut self) -> bool {
++        let changed = self.doc.poll(None);
++        if changed {
++            self.window.request_redraw();
++        }
++        changed
++    }
++
++    pub fn handle_window_event(&mut self, event: WindowEvent) {
++        match event {
++            WindowEvent::SurfaceResized(PhysicalSize { width, height }) => {
++                let w = width.max(1);
++                let h = height.max(1);
++                if self.renderer.is_active() {
++                    self.renderer.set_size(w, h);
++                }
++                let scale = self.window.scale_factor() as f32;
++                {
++                    let mut guard = self.doc.inner_mut();
++                    let scheme = guard.viewport().color_scheme;
++                    guard.set_viewport(Viewport::new(w, h, scale.max(0.5), scheme));
++                }
++                self.window.request_redraw();
++            }
++            WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
++                let size = self.window.surface_size();
++                let mut guard = self.doc.inner_mut();
++                let scheme = guard.viewport().color_scheme;
++                guard.set_viewport(Viewport::new(
++                    size.width.max(1),
++                    size.height.max(1),
++                    (scale_factor as f32).max(0.5),
++                    scheme,
++                ));
++                self.window.request_redraw();
++            }
++            WindowEvent::PointerMoved { position, .. } => {
++                let scale = self.window.scale_factor() as f32;
++                let lx = position.x as f32 / scale.max(0.5);
++                let ly = position.y as f32 / scale.max(0.5);
++                self.cursor_pos = (lx, ly);
++                self.doc
++                    .handle_ui_event(UiEvent::PointerMove(self.make_pointer(
++                        lx,
++                        ly,
++                        MouseEventButton::Main,
++                    )));
++            }
++            WindowEvent::PointerButton {
++                state,
++                button,
++                position,
++                ..
++            } => {
++                let scale = self.window.scale_factor() as f32;
++                let lx = position.x as f32 / scale.max(0.5);
++                let ly = position.y as f32 / scale.max(0.5);
++                self.cursor_pos = (lx, ly);
++                let btn = button
++                    .mouse_button()
++                    .map(map_mouse_button)
++                    .unwrap_or(MouseEventButton::Main);
++                let bit = match btn {
++                    MouseEventButton::Main => MouseEventButtons::Primary,
++                    MouseEventButton::Secondary => MouseEventButtons::Secondary,
++                    MouseEventButton::Auxiliary => MouseEventButtons::Auxiliary,
++                    MouseEventButton::Fourth => MouseEventButtons::Fourth,
++                    MouseEventButton::Fifth => MouseEventButtons::Fifth,
++                };
++                match state {
++                    ElementState::Pressed => {
++                        self.buttons |= bit;
++                        self.doc
++                            .handle_ui_event(UiEvent::PointerDown(self.make_pointer(lx, ly, btn)));
++                    }
++                    ElementState::Released => {
++                        self.buttons &= !bit;
++                        self.doc
++                            .handle_ui_event(UiEvent::PointerUp(self.make_pointer(lx, ly, btn)));
++                    }
++                }
++                self.window.request_redraw();
++            }
++            WindowEvent::MouseWheel { delta, .. } => {
++                let (dx, dy) = match delta {
++                    MouseScrollDelta::LineDelta(x, y) => (f64::from(x) * 20.0, f64::from(y) * 20.0),
++                    MouseScrollDelta::PixelDelta(p) => (p.x, p.y),
++                    _ => (0.0, 0.0),
++                };
++                self.doc.handle_ui_event(UiEvent::Wheel(BlitzWheelEvent {
++                    delta: BlitzWheelDelta::Pixels(dx, dy),
++                    element: blitz_traits::events::Point::default(),
++                    coords: PointerCoords {
++                        page_x: self.cursor_pos.0,
++                        page_y: self.cursor_pos.1,
++                        screen_x: self.cursor_pos.0,
++                        screen_y: self.cursor_pos.1,
++                        client_x: self.cursor_pos.0,
++                        client_y: self.cursor_pos.1,
++                    },
++                    buttons: self.buttons,
++                    mods: self.modifiers,
++                }));
++                self.window.request_redraw();
++            }
++            WindowEvent::ModifiersChanged(new_mods) => {
++                let st = new_mods.state();
++                let mut m = Modifiers::empty();
++                if st.shift_key() {
++                    m |= Modifiers::SHIFT;
++                }
++                if st.control_key() {
++                    m |= Modifiers::CONTROL;
++                }
++                if st.alt_key() {
++                    m |= Modifiers::ALT;
++                }
++                if st.meta_key() {
++                    m |= Modifiers::META;
++                }
++                self.modifiers = m;
++            }
++            WindowEvent::KeyboardInput { event, .. } => {
++                let ke = BlitzKeyEvent {
++                    key: Key::Named(keyboard_types::NamedKey::Unidentified),
++                    code: Code::Unidentified,
++                    modifiers: self.modifiers,
++                    location: Location::Standard,
++                    is_auto_repeating: event.repeat,
++                    is_composing: false,
++                    state: match event.state {
++                        ElementState::Pressed => KeyState::Pressed,
++                        ElementState::Released => KeyState::Released,
++                    },
++                    text: event.text.map(|t| t.as_str().into()),
++                };
++                let ui_ev = match event.state {
++                    ElementState::Pressed => UiEvent::KeyDown(ke),
++                    ElementState::Released => UiEvent::KeyUp(ke),
++                };
++                self.doc.handle_ui_event(ui_ev);
++                self.window.request_redraw();
++            }
++            WindowEvent::RedrawRequested => {
++                if !self.renderer.is_active() {
++                    let _ = self.renderer.complete_resume();
++                }
++                if self.renderer.is_active() {
++                    {
++                        let mut doc = self.doc.inner_mut();
++                        doc.resolve(0.0);
++                    }
++                    let mut doc = self.doc.inner_mut();
++                    let scale = f64::from(doc.viewport().scale());
++                    let paint_cx = &mut self.paint_cx;
++                    self.renderer.render(|scene| {
++                        scene.reset();
++                        paint_document_to_scene(scene, &mut doc, scale, paint_cx);
++                    });
++                }
++            }
++            _ => {}
++        }
++    }
++
++    fn make_pointer(&self, x: f32, y: f32, button: MouseEventButton) -> BlitzPointerEvent {
++        BlitzPointerEvent {
++            id: BlitzPointerId::Mouse,
++            is_primary: true,
++            coords: PointerCoords {
++                page_x: x,
++                page_y: y,
++                screen_x: x,
++                screen_y: y,
++                client_x: x,
++                client_y: y,
++            },
++            button,
++            buttons: self.buttons,
++            mods: self.modifiers,
++            details: PointerDetails::default(),
++            element: blitz_traits::events::Point::default(),
++            active_pointers: Default::default(),
++        }
++    }
++}
++
++fn map_mouse_button(b: MouseButton) -> MouseEventButton {
++    match b {
++        MouseButton::Left => MouseEventButton::Main,
++        MouseButton::Right => MouseEventButton::Secondary,
++        MouseButton::Middle => MouseEventButton::Auxiliary,
++        MouseButton::Back => MouseEventButton::Fourth,
++        MouseButton::Forward => MouseEventButton::Fifth,
++        _ => MouseEventButton::Main,
++    }
++}
++
++pub struct NativeApplication<R: WindowRenderer> {
++    pub proxy: NativeShellProxy,
++    pub event_queue: Receiver<NativeShellEvent>,
++    pub pending_windows: Vec<WindowConfig<R>>,
++    pub windows: HashMap<WindowId, NativeView<R>>,
++}
++
++pub type BlitzApplication<R> = NativeApplication<R>;
++
++impl<R: WindowRenderer + Clone> NativeApplication<R> {
++    pub fn new(proxy: NativeShellProxy, event_queue: Receiver<NativeShellEvent>) -> Self {
++        Self {
++            proxy,
++            event_queue,
++            pending_windows: Vec::new(),
++            windows: HashMap::new(),
++        }
++    }
++
++    pub fn add_window(&mut self, config: WindowConfig<R>) {
++        self.pending_windows.push(config);
++    }
++
++    pub fn resumed(&mut self, _event_loop: &dyn ActiveEventLoop) {}
++
++    pub fn suspended(&mut self, _event_loop: &dyn ActiveEventLoop) {
++        for view in self.windows.values_mut() {
++            view.suspend();
++        }
++    }
++
++    pub fn destroy_surfaces(&mut self, _event_loop: &dyn ActiveEventLoop) {
++        for view in self.windows.values_mut() {
++            view.suspend();
++        }
++    }
++
++    pub fn about_to_wait(&mut self, _event_loop: &dyn ActiveEventLoop) {
++        for view in self.windows.values_mut() {
++            view.poll();
++        }
++    }
++
++    pub fn can_create_surfaces(&mut self, event_loop: &dyn ActiveEventLoop) {
++        for view in self.windows.values_mut() {
++            view.resume();
++        }
++        let pending = std::mem::take(&mut self.pending_windows);
++        for config in pending {
++            let mut view = NativeView::init(config, event_loop, &self.proxy);
++            view.resume();
++            view.request_redraw();
++            self.windows.insert(view.window_id(), view);
++        }
++    }
++
++    pub fn new_events(&mut self, _event_loop: &dyn ActiveEventLoop, _cause: winit::event::StartCause) {}
++
++    pub fn window_event(
++        &mut self,
++        _event_loop: &dyn ActiveEventLoop,
++        window_id: WindowId,
++        event: WindowEvent,
++    ) {
++        if let Some(view) = self.windows.get_mut(&window_id) {
++            view.handle_window_event(event);
++        }
++    }
++
++    pub fn handle_blitz_shell_event(
++        &mut self,
++        _event_loop: &dyn ActiveEventLoop,
++        event: NativeShellEvent,
++    ) {
++        match event {
++            NativeShellEvent::RedrawWindow { window_id } => {
++                if let Some(view) = self.windows.get_mut(&window_id) {
++                    view.request_redraw();
++                }
++            }
++            NativeShellEvent::WakeUp
++            | NativeShellEvent::CloseWindow { .. }
++            | NativeShellEvent::Embedder(_) => {}
++        }
++    }
++}
++
++/// Clean-room `data:` URI provider backed by `data-url` (`MIT OR Apache-2.0`).
++pub struct DataUriNetProvider;
++
++impl DataUriNetProvider {
++    pub fn shared(_waker: Option<Arc<dyn NetWaker>>) -> Arc<dyn NetProvider> {
++        Arc::new(Self)
++    }
++}
++
++impl NetProvider for DataUriNetProvider {
++    fn fetch(&self, _doc_id: usize, request: Request, handler: Box<dyn NetHandler>) {
++        let url_str = request.url.to_string();
++        if request.url.scheme() != "data" {
++            handler.failed(url_str, NetError::Unavailable);
++            return;
++        }
++        match data_url::DataUrl::process(&url_str)
++            .ok()
++            .and_then(|du| du.decode_to_vec().ok())
++        {
++            Some((bytes, _fragment)) => handler.bytes(url_str, bytes.into()),
++            None => handler.failed(url_str, NetError::Transport("invalid data URL".into())),
++        }
++    }
++}
++
++/// Clean-room HTML parser marker backed by `dom-core` (`html5ever`).
++pub struct HtmlProvider;
++
++#[cfg(target_os = "android")]
++static ANDROID_APP: std::sync::OnceLock<android_activity::AndroidApp> =
++    std::sync::OnceLock::new();
++
++#[cfg(target_os = "android")]
++pub fn set_android_app(app: android_activity::AndroidApp) {
++    let _ = ANDROID_APP.set(app);
++}
++
++#[cfg(target_os = "android")]
++pub fn current_android_app() -> android_activity::AndroidApp {
++    ANDROID_APP
++        .get()
++        .expect("AndroidApp has not been set via set_android_app")
++        .clone()
++}
+diff --git a/packages/native/src/paint_bridge.rs b/packages/native/src/paint_bridge.rs
+new file mode 100644
+index 00000000..e04a74d8
+--- /dev/null
++++ b/packages/native/src/paint_bridge.rs
+@@ -0,0 +1,240 @@
++//! Clean-room `browser_abi::layout::DisplayList` -> `anyrender::PaintScene` adapter.
++
++use aether_native_dom::{BaseDocument, ComputedStyles, NodeId};
++use anyrender::{PaintScene, RenderContext};
++use browser_abi::layout::DisplayItem;
++use browser_abi::style::RgbaColor;
++use parley::{FontContext, Layout, LayoutContext, PositionedLayoutItem, StyleProperty};
++use peniko::kurbo::{Affine, Rect, Stroke, Vec2};
++use peniko::{BlendMode, Color, Fill, Style};
++
++pub struct PaintTextCache {
++    font_cx: FontContext,
++    layout_cx: LayoutContext<()>,
++}
++
++impl Default for PaintTextCache {
++    fn default() -> Self {
++        Self::new()
++    }
++}
++
++impl PaintTextCache {
++    pub fn new() -> Self {
++        Self {
++            font_cx: FontContext::new(),
++            layout_cx: LayoutContext::new(),
++        }
++    }
++}
++
++#[inline]
++fn to_peniko_color(c: RgbaColor) -> Color {
++    Color::from_rgba8(c.r, c.g, c.b, c.a)
++}
++
++/// Paints the clean-room `DisplayList` and any mounted custom widgets into an `anyrender::PaintScene`.
++pub fn paint_document_to_scene(
++    scene: &mut (impl PaintScene + RenderContext),
++    doc: &mut BaseDocument,
++    scale: f64,
++    text_cache: &mut PaintTextCache,
++) {
++    let dl = match doc.display_list() {
++        Some(dl) => dl.clone(),
++        None => return,
++    };
++
++    let scale_affine = Affine::scale(scale);
++    let mut layer_depth: usize = 0;
++
++    for item in &dl.items {
++        match item {
++            DisplayItem::StackingContextPush {
++                bounds, opacity, ..
++            } => {
++                let clip = Rect::new(
++                    f64::from(bounds.origin.x),
++                    f64::from(bounds.origin.y),
++                    f64::from(bounds.right()),
++                    f64::from(bounds.bottom()),
++                );
++                scene.push_layer(
++                    Fill::NonZero,
++                    BlendMode::default(),
++                    opacity.clamp(0.0, 1.0),
++                    scale_affine,
++                    &clip,
++                    None,
++                    None,
++                );
++                layer_depth += 1;
++            }
++            DisplayItem::StackingContextPop => {
++                if layer_depth > 0 {
++                    scene.pop_layer();
++                    layer_depth -= 1;
++                }
++            }
++            DisplayItem::ClipPush { rect } => {
++                let clip = Rect::new(
++                    f64::from(rect.origin.x),
++                    f64::from(rect.origin.y),
++                    f64::from(rect.right()),
++                    f64::from(rect.bottom()),
++                );
++                scene.push_clip_layer(Fill::NonZero, scale_affine, &clip);
++                layer_depth += 1;
++            }
++            DisplayItem::ClipPop => {
++                if layer_depth > 0 {
++                    scene.pop_layer();
++                    layer_depth -= 1;
++                }
++            }
++            DisplayItem::SolidRect { rect, color } => {
++                let r = Rect::new(
++                    f64::from(rect.origin.x),
++                    f64::from(rect.origin.y),
++                    f64::from(rect.right()),
++                    f64::from(rect.bottom()),
++                );
++                scene.fill(
++                    Fill::NonZero,
++                    scale_affine,
++                    to_peniko_color(*color),
++                    None,
++                    &r,
++                );
++            }
++            DisplayItem::Border {
++                rect,
++                widths,
++                color,
++            } => {
++                let stroke_w = f64::from(
++                    widths
++                        .top
++                        .max(widths.right)
++                        .max(widths.bottom)
++                        .max(widths.left),
++                );
++                if stroke_w > 0.0 {
++                    let half = stroke_w * 0.5;
++                    let r = Rect::new(
++                        f64::from(rect.origin.x) + half,
++                        f64::from(rect.origin.y) + half,
++                        (f64::from(rect.right()) - half).max(f64::from(rect.origin.x) + half),
++                        (f64::from(rect.bottom()) - half).max(f64::from(rect.origin.y) + half),
++                    );
++                    scene.stroke(
++                        &Stroke::new(stroke_w),
++                        scale_affine,
++                        to_peniko_color(*color),
++                        None,
++                        &r,
++                    );
++                }
++            }
++            DisplayItem::GlyphRun {
++                origin,
++                text,
++                font_size_px,
++                color,
++            } => {
++                if text.is_empty() {
++                    continue;
++                }
++                let mut builder = text_cache.layout_cx.ranged_builder(
++                    &mut text_cache.font_cx,
++                    text,
++                    1.0,
++                    true,
++                );
++                builder.push_default(StyleProperty::FontSize((*font_size_px).max(1.0)));
++                let mut layout: Layout<()> = builder.build(text);
++                layout.break_all_lines(None);
++
++                let brush_color = to_peniko_color(*color);
++                for line in layout.lines() {
++                    for pitem in line.items() {
++                        if let PositionedLayoutItem::GlyphRun(run) = pitem {
++                            let mut x = run.offset();
++                            let glyphs: Vec<anyrender::Glyph> = run
++                                .glyphs()
++                                .map(|g| {
++                                    let gx = x + g.x;
++                                    x += g.advance;
++                                    anyrender::Glyph {
++                                        id: g.id,
++                                        x: gx,
++                                        y: g.y,
++                                    }
++                                })
++                                .collect();
++                            let font = run.run().font();
++                            let run_transform = scale_affine
++                                * Affine::translate((f64::from(origin.x), f64::from(origin.y)));
++                            let normalized_coords: Vec<i16> = run
++                                .run()
++                                .normalized_coords()
++                                .iter()
++                                .map(|c| c.to_bits())
++                                .collect();
++                            scene.draw_glyphs(
++                                font,
++                                run.run().font_size(),
++                                true,
++                                &normalized_coords,
++                                Vec2::ZERO,
++                                &Style::Fill(Fill::NonZero),
++                                brush_color,
++                                1.0,
++                                run_transform,
++                                None,
++                                glyphs.into_iter(),
++                            );
++                        }
++                    }
++                }
++            }
++            DisplayItem::GpuCanvasLayer { .. } => {}
++        }
++    }
++
++    while layer_depth > 0 {
++        scene.pop_layer();
++        layer_depth -= 1;
++    }
++
++    // Paint custom EtalonSurfaceWidget / EtalonVectorWidget / ChoraFrameWidget instances
++    let widget_nodes: Vec<(NodeId, browser_abi::layout::LayoutRect)> = doc
++        .box_rects
++        .iter()
++        .map(|(&nid, &rect)| (nid, rect))
++        .collect();
++
++    let default_styles = ComputedStyles::default();
++    for (nid, rect) in widget_nodes {
++        let styles = doc
++            .resolved_style(nid)
++            .cloned()
++            .unwrap_or_else(|| default_styles.clone());
++        let w_px = (f64::from(rect.size.width) * scale).round().max(0.0) as u32;
++        let h_px = (f64::from(rect.size.height) * scale).round().max(0.0) as u32;
++        if let Some((widget, _)) = doc.widget_for_node(nid) {
++            let sub_scene = widget.paint(
++                scene as &mut dyn RenderContext,
++                &styles,
++                w_px,
++                h_px,
++                scale,
++            );
++            let tx = Affine::translate((
++                f64::from(rect.origin.x) * scale,
++                f64::from(rect.origin.y) * scale,
++            ));
++            scene.append_scene(sub_scene, tx);
++        }
++    }
++}
+diff --git a/packages/native/src/viewport.rs b/packages/native/src/viewport.rs
+index 53146f91..c8081b14 100644
+--- a/packages/native/src/viewport.rs
++++ b/packages/native/src/viewport.rs
+@@ -3,8 +3,8 @@
+ 
+ //! Custom-widget rendering using the native renderer's Etalon device.
+ 
++use aether_native_dom::{ComputedStyles, IntrinsicSizes, Widget};
+ use anyrender::{RenderContext, Scene};
+-use blitz_dom::{IntrinsicSizes, Widget, node::ComputedStyles};
+ use blitz_traits::events::UiEvent;
+ use std::{cell::RefCell, rc::Rc};
+ 

@@ -6,6 +6,9 @@ members = [
     "crates/css-syntax",
     "crates/css-selectors",
     "crates/css-cascade",
+    "crates/dom-core",
+    "crates/layout-fc",
+    "crates/css-layout-bridge",
 ]
 resolver = "2"
 

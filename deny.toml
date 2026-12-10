@@ -36,6 +36,9 @@ exceptions = [
     { crate = "css-syntax", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "css-selectors", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "css-cascade", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "dom-core", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "layout-fc", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "css-layout-bridge", allow = ["CC-BY-NC-ND-4.0"] },
 ]
 
 # Note for WP-7 / WP-8: when aws-lc-sys enters Cargo.lock, uncomment and pin its exact LICENSE hash:
