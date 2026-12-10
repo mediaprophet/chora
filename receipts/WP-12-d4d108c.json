@@ -1,0 +1,109 @@
+{
+  "work_packet": "WP-12",
+  "commit_sha": "d4d108c",
+  "agent_role": "worktree-worker",
+  "judge_role": "tier-4-independent-gate-judge",
+  "model_id": "independent-gate-judge",
+  "tests_passed": 376,
+  "tests_failed": 0,
+  "tests_ignored": 2,
+  "harness_false_suites_passed": 2,
+  "wp12_tests_passed": 40,
+  "protocol_router_tests_passed": 19,
+  "qualia_web_bridge_tests_passed": 12,
+  "compat_tab_helper_tests_passed": 9,
+  "wp12_dual_web_routing_ok": true,
+  "wp12_os_webview_bin_check_ok": true,
+  "cargo_deny_ok": true,
+  "cargo_vet_ok": true,
+  "zero_lgpl_mpl_linkage_ok": true,
+  "qap_quarantine_and_qar_rollback_ok": true,
+  "forbid_unsafe_ok": true,
+  "two_room_wall_ok": true,
+  "aether_repo_untouched_ok": true,
+  "frozen_contracts_untouched_ok": true,
+  "fmt_ok": true,
+  "fmt_note": "cargo fmt -p protocol-router -p qualia-web-bridge -p compat-tab-helper -- --check exited 0; cargo fmt --all -- --check hits rustfmt 1.10.0 Windows 1 MiB main-thread stack limit across combined workspace",
+  "clippy_ok": true,
+  "linkage_proof": {
+    "cargo_tree_core_crates": [
+      "protocol-router",
+      "qualia-web-bridge",
+      "net-http3",
+      "web-security-policy",
+      "host-keystore",
+      "storage-redb",
+      "ipc-broker"
+    ],
+    "cargo_tree_banned_checked": [
+      "compat-tab-helper",
+      "aether-desktop",
+      "wry",
+      "tao",
+      "webkit2gtk",
+      "option-ext",
+      "ring",
+      "num"
+    ],
+    "cargo_tree_clean": true,
+    "binary_imports_inspected": [
+      "target/debug/compat-tab-helper.exe",
+      "target/debug/deps/protocol_router-f01ee2f22c50f4f3.exe",
+      "target/debug/deps/qualia_web_bridge-60fb101ff1b49a00.exe"
+    ],
+    "binary_imports_tool": "llvm-objdump -p",
+    "zero_webview2_webkit2gtk_ring_num_imports": true
+  },
+  "reuse_accounting": {
+    "reused_ecosystem_crates": [
+      "browser-abi",
+      "host-capabilities",
+      "net-http3",
+      "web-security-policy",
+      "host-keystore",
+      "storage-redb",
+      "ipc-broker",
+      "os-sandbox",
+      "aether-chora-bridge-protocol:0.1.0",
+      "aether-desktop:0.8.0-alpha.3 (excluded os-webview-bin only)",
+      "qualia-app-contract:0.0.41",
+      "vibescript-abi:0.0.41",
+      "work-graph:0.0.41",
+      "ed25519-dalek:3.0.0",
+      "fips204:0.4.6",
+      "ciborium:0.2.2",
+      "cookie:0.18.3",
+      "mime:0.3.18",
+      "url:2.5.9"
+    ],
+    "newly_vetted_crates": [],
+    "first_party_license_exceptions_added": [
+      "protocol-router",
+      "qualia-web-bridge",
+      "compat-tab-helper",
+      "work-graph"
+    ]
+  },
+  "verification_commands": [
+    "cargo check --workspace",
+    "cargo deny check licenses bans advisories sources",
+    "cargo vet --locked",
+    "cargo fmt -p protocol-router -p qualia-web-bridge -p compat-tab-helper -- --check",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+    "cargo test --workspace",
+    "cargo check --manifest-path crates/compat-tab-helper/os-webview-bin/Cargo.toml",
+    "cargo tree -p <core-crate> -i <banned>",
+    "llvm-objdump -p target/debug/compat-tab-helper.exe protocol_router qualia_web_bridge"
+  ],
+  "deliverables": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "deny.toml",
+    "crates/protocol-router/",
+    "crates/qualia-web-bridge/",
+    "crates/compat-tab-helper/"
+  ],
+  "closed_wave": "Wave-2",
+  "audited_at": "2026-12-10T22:32:00Z",
+  "judge_verdict": "approved"
+}

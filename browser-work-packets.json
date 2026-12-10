@@ -100,7 +100,7 @@
       "prompt_budget_range": [1080, 1350],
       "gross_token_budget_range": [1839000000, 2331000000],
       "exit_gate": "Top-100 sites render & run JS with zero Oilpan GC leaks; CSP/COOP/COEP + OS sandbox escape suites pass",
-      "status": "ready"
+      "status": "done"
     },
     {
       "wave_id": "Wave-3",
@@ -496,8 +496,8 @@
         "cargo test -p protocol-router -p qualia-web-bridge -p compat-tab-helper"
       ],
       "exit_gate": "Dual-web HTTP/qualia/solid routing green; .qap quarantine/activation/rollback green; core browser binary has zero LGPL/MPL linkage",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-12-d4d108c.json"
     }
   ]
 }
