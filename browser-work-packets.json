@@ -464,8 +464,8 @@
         "cargo test -p browser-shell -p forms-ime -p devtools-cdp"
       ],
       "exit_gate": "Headless E2E tests for forms, IME, selection, clipboard, and CDP/Etalon/WebNN/Qualia DevTools panels pass",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-11-95c61b2.json"
     },
     {
       "id": "WP-12",
