@@ -4,6 +4,7 @@ members = [
     "crates/host-capabilities",
     "crates/webidl-codegen",
     "crates/css-syntax",
+    "crates/css-selectors",
 ]
 resolver = "2"
 

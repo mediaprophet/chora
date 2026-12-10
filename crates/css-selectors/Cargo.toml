@@ -1,0 +1,14 @@
+[package]
+name = "css-selectors"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room W3C Selectors Level 4 AST, parser, specificity, Bloom filter, and right-to-left matcher"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+css-syntax = { path = "../css-syntax" }
+
+[dev-dependencies]
