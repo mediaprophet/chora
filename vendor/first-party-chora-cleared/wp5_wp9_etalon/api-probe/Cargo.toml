@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Timothy Charles Holborn
+# SPDX-License-Identifier: CC-BY-NC-ND-4.0
+
+[package]
+name = "chora-etalon-api-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Deliberately independent from Chora's large workspace. This checks the reviewed
+# browser remoting contract; it does not establish that Chora itself compiles.
+[workspace]
+
+[dependencies]
+etalon-core = { version = "=0.0.2", git = "https://github.com/mediaprophet/etalon.git", rev = "8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952", features = ["wgsl", "serde", "noop"] }
+etalon-core-remote = { version = "=0.0.2", git = "https://github.com/mediaprophet/etalon.git", rev = "8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952" }
+etalon-core-remote-types = { version = "=0.0.2", git = "https://github.com/mediaprophet/etalon.git", rev = "8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952" }
+etalon-types = { version = "=0.0.2", git = "https://github.com/mediaprophet/etalon.git", rev = "8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952" }
+
+serde = { version = "1", features = ["derive"] }
+
+vello = { package = "vector-compute-renderer", version = "=0.11.0", git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "af57e82120b30b47fca238edb21a839d2cdb4278", optional = true }
+
+[features]
+canvas = ["dep:vello"]
+
+[patch."https://github.com/mediaprophet/hypermedia-production.git"]
+vector-compute-renderer = { path = "../../../vendor/hypermedia/crates/vector-compute-renderer" }
+vector-compute-shaders = { path = "../../../vendor/hypermedia/crates/vector-compute-shaders" }
+gpu-command-profiler = { path = "../../../vendor/hypermedia/crates/gpu-command-profiler" }
