@@ -15,6 +15,7 @@ path = "src/main.rs"
 a11y-bridge = { path = "../a11y-bridge" }
 anyrender = "0.14.0"
 browser-abi = { path = "../browser-abi" }
+browser-shell = { path = "../browser-shell" }
 css-cascade = { path = "../css-cascade" }
 css-layout-bridge = { path = "../css-layout-bridge" }
 dom-core = { path = "../dom-core" }

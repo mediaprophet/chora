@@ -876,6 +876,7 @@ dependencies = [
  "a11y-bridge",
  "anyrender",
  "browser-abi",
+ "browser-shell",
  "css-cascade",
  "css-layout-bridge",
  "dom-core",

@@ -17,6 +17,7 @@ use a11y_bridge::build_accessibility_tree;
 use browser_abi::layout::{DisplayItem, LayoutRect, LayoutSize};
 use browser_abi::script::{ScriptEvalRequest, ScriptHost, ScriptRealmConfig};
 use browser_abi::style::RgbaColor;
+use browser_shell::BrowserShell;
 use css_cascade::Origin;
 use css_cascade::media_supports::MediaEnvironment;
 use css_cascade::stylesheet::{CollectedStylesheet, NoImportResolver};
@@ -91,6 +92,7 @@ struct CliArgs {
     show_a11y: bool,
     enable_js: bool,
     open_window: bool,
+    with_chrome: bool,
 }
 
 fn parse_args() -> Result<CliArgs, String> {
@@ -103,6 +105,7 @@ fn parse_args() -> Result<CliArgs, String> {
     let mut show_a11y = false;
     let mut enable_js = true;
     let mut open_window = false;
+    let mut with_chrome = false;
 
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -131,9 +134,12 @@ fn parse_args() -> Result<CliArgs, String> {
             "--window" => {
                 open_window = true;
             }
+            "--chrome" => {
+                with_chrome = true;
+            }
             "--help" | "-h" => {
                 return Err(
-                    "Usage: chora-browser <url|qualia://...|file.html> [--width 1024] [--height 768] [--screenshot out.png] [--pdf out.pdf] [--a11y] [--no-js] [--window]".to_string(),
+                    "Usage: chora-browser <url|qualia://...|file.html> [--width 1024] [--height 768] [--screenshot out.png] [--pdf out.pdf] [--a11y] [--no-js] [--chrome] [--window]".to_string(),
                 );
             }
             other if other.starts_with('-') => {
@@ -159,6 +165,7 @@ fn parse_args() -> Result<CliArgs, String> {
         show_a11y,
         enable_js,
         open_window,
+        with_chrome,
     })
 }
 
@@ -332,22 +339,97 @@ fn resolve_canvas_bg(tree: &DocumentTree, styles: &DocumentStyleHost) -> Option<
     None
 }
 
-fn present_in_etalon_window(title: &str, frame: &RenderedFrame) -> Result<(), String> {
+fn present_in_etalon_window(
+    initial_url: &str,
+    initial_html: &str,
+    width: u32,
+    height: u32,
+    rt_handle: tokio::runtime::Handle,
+) -> Result<(), String> {
+    use std::time::{SystemTime, UNIX_EPOCH};
     use winit::application::ApplicationHandler;
     use winit::dpi::LogicalSize;
     use winit::event::WindowEvent;
     use winit::event_loop::{ActiveEventLoop, EventLoop};
     use winit::window::{Window, WindowId};
 
+    fn now_ms() -> u64 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0)
+    }
+
     struct ChoraWindowApp {
-        title: String,
+        shell: BrowserShell,
+        loaded_url: String,
+        shaper: ParleyDisplayListShaper,
+        compositor: CompositorRenderer,
+        rt_handle: tokio::runtime::Handle,
         width: u32,
         height: u32,
-        rgba: Vec<u8>,
+        dirty: bool,
+        cached_frame: Option<RenderedFrame>,
         window: Option<Arc<Window>>,
         surface: Option<etalon::Surface<'static>>,
         device: Option<etalon::Device>,
         queue: Option<etalon::Queue>,
+        surface_config: Option<etalon::SurfaceConfiguration>,
+    }
+
+    impl ChoraWindowApp {
+        fn sync_navigation_if_needed(&mut self) {
+            let active_url = self
+                .shell
+                .tabs
+                .active_tab()
+                .map(|t| t.url.clone())
+                .unwrap_or_default();
+            if active_url.is_empty() || active_url == self.loaded_url {
+                return;
+            }
+            let html = if active_url.starts_with("http://") || active_url.starts_with("https://") {
+                match self.rt_handle.block_on(fetch_http_with_redirects(&active_url)) {
+                    Ok((_, _, body)) => body,
+                    Err(e) => format!(
+                        "<!doctype html><html><body style=\"margin:0;background:#1e1b2e;color:#fca5a5;padding:24px;\"><h1>Load Error</h1><p>{e}</p></body></html>"
+                    ),
+                }
+            } else if active_url.starts_with("qualia://") {
+                render_qualia_home_html(&active_url)
+            } else {
+                let p = active_url.strip_prefix("file://").unwrap_or(&active_url);
+                fs::read_to_string(p).unwrap_or_else(|e| {
+                    format!(
+                        "<!doctype html><html><body style=\"margin:0;background:#1e1b2e;color:#fca5a5;padding:24px;\"><h1>File Error</h1><p>{e}</p></body></html>"
+                    )
+                })
+            };
+            let title = active_url.clone();
+            let _ = self
+                .shell
+                .load_html_into_active_tab(&active_url, &title, &html, false, now_ms());
+            self.loaded_url = active_url;
+            self.dirty = true;
+            if let Some(win) = &self.window {
+                win.set_title(&format!("Chora — {}", self.loaded_url));
+            }
+        }
+
+        fn ensure_frame(&mut self) {
+            self.sync_navigation_if_needed();
+            if !self.dirty && self.cached_frame.is_some() {
+                return;
+            }
+            let dl = self.shell.compose_chrome_display_list();
+            if let Ok(frame) =
+                self.compositor
+                    .render_display_list(&dl, Some(&mut self.shaper), None)
+            {
+                self.cached_frame = Some(frame);
+                self.dirty = false;
+            }
+        }
     }
 
     impl ApplicationHandler for ChoraWindowApp {
@@ -356,24 +438,27 @@ fn present_in_etalon_window(title: &str, frame: &RenderedFrame) -> Result<(), St
                 return;
             }
             let attrs = Window::default_attributes()
-                .with_title(self.title.clone())
+                .with_title(format!("Chora — {}", self.loaded_url))
                 .with_inner_size(LogicalSize::new(self.width, self.height));
             let Ok(win) = event_loop.create_window(attrs) else {
                 event_loop.exit();
                 return;
             };
             let win = Arc::new(win);
-            let instance = etalon::Instance::new(etalon::InstanceDescriptor::new_without_display_handle());
+            let instance =
+                etalon::Instance::new(etalon::InstanceDescriptor::new_without_display_handle());
             let Ok(surface) = instance.create_surface(Arc::clone(&win)) else {
                 event_loop.exit();
                 return;
             };
-            let Some(adapter) = pollster::block_on(instance.request_adapter(&etalon::RequestAdapterOptions {
-                power_preference: etalon::PowerPreference::default(),
-                compatible_surface: Some(&surface),
-                force_fallback_adapter: false,
-                apply_limit_buckets: false,
-            }))
+            let Some(adapter) = pollster::block_on(instance.request_adapter(
+                &etalon::RequestAdapterOptions {
+                    power_preference: etalon::PowerPreference::default(),
+                    compatible_surface: Some(&surface),
+                    force_fallback_adapter: false,
+                    apply_limit_buckets: false,
+                },
+            ))
             .ok() else {
                 event_loop.exit();
                 return;
@@ -389,7 +474,10 @@ fn present_in_etalon_window(title: &str, frame: &RenderedFrame) -> Result<(), St
                 .formats
                 .iter()
                 .copied()
-                .find(|f| *f == etalon::TextureFormat::Rgba8UnormSrgb || *f == etalon::TextureFormat::Rgba8Unorm)
+                .find(|f| {
+                    *f == etalon::TextureFormat::Rgba8UnormSrgb
+                        || *f == etalon::TextureFormat::Rgba8Unorm
+                })
                 .unwrap_or(caps.formats[0]);
             let config = etalon::SurfaceConfiguration {
                 usage: etalon::TextureUsages::RENDER_ATTACHMENT | etalon::TextureUsages::COPY_DST,
@@ -408,20 +496,44 @@ fn present_in_etalon_window(title: &str, frame: &RenderedFrame) -> Result<(), St
             self.surface = Some(surface);
             self.device = Some(device);
             self.queue = Some(queue);
+            self.surface_config = Some(config);
         }
 
-        fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+        fn window_event(
+            &mut self,
+            event_loop: &ActiveEventLoop,
+            _id: WindowId,
+            event: WindowEvent,
+        ) {
             match event {
                 WindowEvent::CloseRequested => event_loop.exit(),
+                WindowEvent::Resized(new_size) if new_size.width > 0 && new_size.height > 0 => {
+                    self.width = new_size.width;
+                    self.height = new_size.height;
+                    if let (Some(surface), Some(device), Some(cfg)) =
+                        (&self.surface, &self.device, &mut self.surface_config)
+                    {
+                        cfg.width = new_size.width;
+                        cfg.height = new_size.height;
+                        surface.configure(device, cfg);
+                    }
+                    self.shell.handle_winit_window_event(&event, now_ms());
+                    self.dirty = true;
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
                 WindowEvent::RedrawRequested => {
-                    if let (Some(surface), Some(queue)) = (&self.surface, &self.queue)
+                    self.ensure_frame();
+                    if let (Some(surface), Some(queue), Some(frame)) =
+                        (&self.surface, &self.queue, &self.cached_frame)
                         && let etalon::CurrentSurfaceTexture::Success(output)
                         | etalon::CurrentSurfaceTexture::Suboptimal(output) =
                             surface.get_current_texture()
                     {
-                        let tex_w = output.texture.width().min(self.width);
-                        let tex_h = output.texture.height().min(self.height);
-                        let bpr = self.width * 4;
+                        let tex_w = output.texture.width().min(frame.width);
+                        let tex_h = output.texture.height().min(frame.height);
+                        let bpr = frame.width * 4;
                         queue.write_texture(
                             etalon::TexelCopyTextureInfo {
                                 texture: &output.texture,
@@ -429,11 +541,11 @@ fn present_in_etalon_window(title: &str, frame: &RenderedFrame) -> Result<(), St
                                 origin: etalon::Origin3d::ZERO,
                                 aspect: etalon::TextureAspect::All,
                             },
-                            &self.rgba,
+                            &frame.rgba,
                             etalon::TexelCopyBufferLayout {
                                 offset: 0,
                                 bytes_per_row: Some(bpr),
-                                rows_per_image: Some(self.height),
+                                rows_per_image: Some(frame.height),
                             },
                             etalon::Extent3d {
                                 width: tex_w,
@@ -444,21 +556,37 @@ fn present_in_etalon_window(title: &str, frame: &RenderedFrame) -> Result<(), St
                         queue.present(output);
                     }
                 }
-                _ => {}
+                other => {
+                    self.shell.handle_winit_window_event(&other, now_ms());
+                    self.dirty = true;
+                    if let Some(win) = &self.window {
+                        win.request_redraw();
+                    }
+                }
             }
         }
     }
 
+    let mut shell = BrowserShell::new_headless(width.max(1), height.max(1))
+        .map_err(|e| format!("BrowserShell init failed: {e}"))?;
+    let _ = shell.load_html_into_active_tab(initial_url, initial_url, initial_html, true, now_ms());
+
     let event_loop = EventLoop::new().map_err(|e| format!("EventLoop init failed: {e}"))?;
     let mut app = ChoraWindowApp {
-        title: title.to_string(),
-        width: frame.width,
-        height: frame.height,
-        rgba: frame.rgba.clone(),
+        shell,
+        loaded_url: initial_url.to_string(),
+        shaper: ParleyDisplayListShaper::new(),
+        compositor: CompositorRenderer::new(RenderBackendPolicy::CpuOnly),
+        rt_handle,
+        width: width.max(1),
+        height: height.max(1),
+        dirty: true,
+        cached_frame: None,
         window: None,
         surface: None,
         device: None,
         queue: None,
+        surface_config: None,
     };
     event_loop
         .run_app(&mut app)
@@ -636,11 +764,30 @@ async fn main() -> ExitCode {
 
     let mut shaper = ParleyDisplayListShaper::new();
     let mut compositor = CompositorRenderer::new(RenderBackendPolicy::CpuOnly);
-    let rendered = match compositor.render_display_list(&display_list, Some(&mut shaper), None) {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("ERROR rendering display list: {e}");
-            return ExitCode::FAILURE;
+    let rendered = if args.with_chrome {
+        let mut shell = match BrowserShell::new_headless(args.width as u32, args.height as u32) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("ERROR initializing BrowserShell: {e}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let _ = shell.load_html_into_active_tab(&resolved_url, &resolved_url, &html, true, 0);
+        let chrome_dl = shell.compose_chrome_display_list();
+        match compositor.render_display_list(&chrome_dl, Some(&mut shaper), None) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("ERROR rendering browser chrome: {e}");
+                return ExitCode::FAILURE;
+            }
+        }
+    } else {
+        match compositor.render_display_list(&display_list, Some(&mut shaper), None) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!("ERROR rendering display list: {e}");
+                return ExitCode::FAILURE;
+            }
         }
     };
 
@@ -669,7 +816,13 @@ async fn main() -> ExitCode {
     }
 
     if args.open_window
-        && let Err(e) = present_in_etalon_window(&format!("Chora — {resolved_url}"), &rendered)
+        && let Err(e) = present_in_etalon_window(
+            &resolved_url,
+            &html,
+            args.width as u32,
+            args.height as u32,
+            tokio::runtime::Handle::current(),
+        )
     {
         eprintln!("ERROR presenting window: {e}");
         return ExitCode::FAILURE;
