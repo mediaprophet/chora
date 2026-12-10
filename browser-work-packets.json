@@ -1,0 +1,461 @@
+{
+  "schema_version": "1.0.0",
+  "project": "clean-room-rust-browser",
+  "master_spec_path": "C:/Users/Hp/Downloads/health/Clean-Room Rust Browser Architecture & Sub-Agent Execution Plan.md",
+  "runbook_path": "C:/github/WIP/clean-room-browser/WORK_PACKET_RUNBOOK.md",
+  "execution_modes": ["teamwork", "goal", "hybrid_goal_teamwork"],
+  "global_policy": {
+    "allowed_licenses": [
+      "MIT",
+      "Apache-2.0",
+      "Apache-2.0 WITH LLVM-exception",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC",
+      "Zlib",
+      "0BSD",
+      "BSL-1.0",
+      "Unicode-3.0",
+      "Unlicense"
+    ],
+    "banned_crates": [
+      "stylo",
+      "stylo_dom",
+      "stylo_traits",
+      "stylo_atoms",
+      "stylo_derive",
+      "stylo_malloc_size_of",
+      "stylo_static_prefs",
+      "selectors",
+      "cssparser",
+      "cssparser-color",
+      "cssparser-macros",
+      "webrender",
+      "webrender_api",
+      "lightningcss",
+      "symphonia",
+      "symphonia-core",
+      "mp4parse",
+      "ring",
+      "deno_webgpu"
+    ],
+    "two_room_spec_wall": {
+      "restricted_repo": "C:/github/chora",
+      "allowed_only_for_packets": ["WP-0A"],
+      "forbidden_for_all_other_packets": true
+    },
+    "frozen_contract_paths": [
+      "crates/browser-abi",
+      "crates/host-capabilities"
+    ],
+    "msrv": "1.92.0",
+    "circuit_breaker": {
+      "max_consecutive_prompts_without_assertion_gain": 3,
+      "action": "halt_worker_and_escalate_to_sub_planner"
+    },
+    "atomic_task_prompt_budget": {
+      "avg_inner_tool_calls": 18,
+      "active_context_tokens_range": [65000, 110000],
+      "target_prefix_cache_hit_ratio": 0.88,
+      "avg_tokens_cached_in": 1500000,
+      "avg_tokens_uncached_in": 180000,
+      "avg_tokens_out": 22000
+    }
+  },
+  "waves": [
+    {
+      "wave_id": "Wave-0",
+      "title": "Spec Wall & Contract Freeze",
+      "packets": ["WP-0A", "WP-0B"],
+      "topology": { "coordinator": 1, "sub_planners": 1, "workers": 1, "judges": 1 },
+      "prompt_budget_range": [100, 140],
+      "gross_token_budget_range": [170000000, 238000000],
+      "exit_gate": "C:/github/chora unmounted for Room 2; W3C spec submodules pinned; RUSTY_V8_MIRROR pinned; deny.toml + cargo-vet fail-closed; webidl-codegen emits compiling v8::cppgc stubs",
+      "status": "ready"
+    },
+    {
+      "wave_id": "Wave-1",
+      "title": "Clean-Room CSS, Root Layout & Zero-Copy GPU",
+      "packets": ["WP-1", "WP-2", "WP-3", "WP-4", "WP-5"],
+      "topology": { "coordinator": 1, "sub_planners": 6, "workers": 6, "judges": 2 },
+      "prompt_budget_range": [780, 960],
+      "gross_token_budget_range": [1307000000, 1647000000],
+      "exit_gate": "Zero MPL-2.0 across both Aether and Browser; WPT CSS syntax/selectors/cascade baseline green; zero-copy Etalon surfaces live",
+      "status": "blocked"
+    },
+    {
+      "wave_id": "Wave-2",
+      "title": "V8 cppgc, Security Policy, Sandbox & Dual-Web Core",
+      "packets": ["WP-7", "WP-8", "WP-9", "WP-10", "WP-12"],
+      "topology": { "coordinator": 1, "sub_planners": 5, "workers": 11, "judges": 3 },
+      "prompt_budget_range": [1080, 1350],
+      "gross_token_budget_range": [1839000000, 2331000000],
+      "exit_gate": "Top-100 sites render & run JS with zero Oilpan GC leaks; CSP/COOP/COEP + OS sandbox escape suites pass",
+      "status": "blocked"
+    },
+    {
+      "wave_id": "Wave-3",
+      "title": "Beyond-Firefox Platform & DevTools",
+      "packets": ["WP-6", "WP-11"],
+      "topology": { "coordinator": 1, "sub_planners": 3, "workers": 6, "judges": 2 },
+      "prompt_budget_range": [560, 710],
+      "gross_token_budget_range": [952500000, 1216500000],
+      "exit_gate": "WPT WebNN green on Etalon WGSL + .p64; WebRTC/AV1, CDP/Etalon/Qualia DevTools, .qap extensions & PQ TLS/ZK green",
+      "status": "blocked"
+    }
+  ],
+  "work_packets": [
+    {
+      "id": "WP-0A",
+      "title": "Two-Room Black-Box Spec Extractor",
+      "wave": "Wave-0",
+      "depends_on": [],
+      "peak_workers": 1,
+      "owned_paths": ["specs/extracted/"],
+      "forbidden_paths": ["crates/"],
+      "reused_ecosystem_crates": [],
+      "est_loc": 0,
+      "prompt_budget_range": [25, 40],
+      "verification_commands": [
+        "Verify specs/extracted/ contains zero Rust source code copied from C:/github/chora",
+        "Verify git log provenance report separates 100%-original standalone files"
+      ],
+      "exit_gate": "Black-box Markdown specs and WebIDL contracts emitted for all 7 Chora capabilities; Room 1 closed",
+      "status": "ready",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-0B",
+      "title": "Contract Freeze, W3C Submodules & webidl-codegen",
+      "wave": "Wave-0",
+      "depends_on": ["WP-0A"],
+      "peak_workers": 2,
+      "owned_paths": [
+        "Cargo.toml",
+        "deny.toml",
+        "supply-chain/",
+        "specs/w3c/",
+        "crates/browser-abi/",
+        "crates/host-capabilities/",
+        "crates/webidl-codegen/"
+      ],
+      "forbidden_paths": ["C:/github/chora"],
+      "reused_ecosystem_crates": [
+        "aether-chora-bridge-protocol",
+        "qualia-app-contract",
+        "vibescript-abi",
+        "weedle2"
+      ],
+      "est_loc": 15000,
+      "prompt_budget_range": [75, 100],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo check --workspace --all-targets",
+        "cargo test -p browser-abi -p webidl-codegen"
+      ],
+      "exit_gate": "browser-abi frozen (Oilpan cppgc, root layout-fc, zero-copy GPU handles); webidl-codegen emits compiling v8::cppgc stubs; RUSTY_V8_MIRROR pinned",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-1",
+      "title": "CSS Tokenizer & Parser",
+      "wave": "Wave-1",
+      "depends_on": ["WP-0B"],
+      "peak_workers": 1,
+      "owned_paths": ["crates/css-syntax/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [],
+      "est_loc": 10000,
+      "prompt_budget_range": [60, 75],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo clippy -p css-syntax --all-targets -- -D warnings",
+        "cargo test -p css-syntax"
+      ],
+      "exit_gate": "WPT css/css-syntax baseline green; zero panics across 1M cargo-fuzz inputs; #![forbid(unsafe_code)]",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-2",
+      "title": "CSS Selectors",
+      "wave": "Wave-1",
+      "depends_on": ["WP-0B", "WP-1"],
+      "peak_workers": 1,
+      "owned_paths": ["crates/css-selectors/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [],
+      "est_loc": 12000,
+      "prompt_budget_range": [75, 95],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo clippy -p css-selectors --all-targets -- -D warnings",
+        "cargo test -p css-selectors"
+      ],
+      "exit_gate": "WPT css/selectors Slice 1-2 green; Bloom filter verified with zero false negatives; #![forbid(unsafe_code)]",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-3",
+      "title": "CSS Cascade & Values",
+      "wave": "Wave-1",
+      "depends_on": ["WP-0B", "WP-1", "WP-2"],
+      "peak_workers": 2,
+      "owned_paths": ["crates/css-cascade/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [],
+      "est_loc": 28000,
+      "prompt_budget_range": [180, 220],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo clippy -p css-cascade --all-targets -- -D warnings",
+        "cargo test -p css-cascade"
+      ],
+      "exit_gate": "WPT css-cascade, css-variables, and css-values suites green; #![forbid(unsafe_code)]",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-4",
+      "title": "Oilpan DOM Core, Root Layout & Aether CSS Swap",
+      "wave": "Wave-1",
+      "depends_on": ["WP-0B", "WP-1", "WP-2", "WP-3"],
+      "peak_workers": 2,
+      "owned_paths": ["crates/dom-core/", "crates/layout-fc/", "crates/css-layout-bridge/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": ["html5ever", "taffy", "parley", "aether-native-dom"],
+      "est_loc": 30000,
+      "prompt_budget_range": [205, 255],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p dom-core -p layout-fc -p css-layout-bridge"
+      ],
+      "exit_gate": "Oilpan GC cycle-leak tests pass; layout-box JSON snapshots match; aether-native migrated off stylo with zero MPL-2.0",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-5",
+      "title": "Zero-Copy GPU Compositor, Text, Vector PDF & A11y",
+      "wave": "Wave-1",
+      "depends_on": ["WP-0B", "WP-4"],
+      "peak_workers": 1,
+      "owned_paths": [
+        "crates/render-vello-etalon/",
+        "crates/text-parley/",
+        "crates/pdf-vello/",
+        "crates/a11y-bridge/"
+      ],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [
+        "etalon",
+        "etalon-core-remote",
+        "aether-native",
+        "parley",
+        "hayro-interpret",
+        "pdf-writer",
+        "accesskit"
+      ],
+      "est_loc": 22000,
+      "prompt_budget_range": [150, 185],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p render-vello-etalon -p text-parley -p pdf-vello -p a11y-bridge"
+      ],
+      "exit_gate": "Zero-copy cross-process GPU surfaces live; headless PNG pixel-diffs, PDF render/print, and accesskit tree assertions green",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-6",
+      "title": "First-Class WebNN Engine",
+      "wave": "Wave-3",
+      "depends_on": ["WP-0B", "WP-5", "WP-9"],
+      "peak_workers": 2,
+      "owned_paths": ["crates/webnn-core/", "crates/webnn-etalon/", "crates/webnn-cpu/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [
+        "qualia-inference-kernel",
+        "qualia-core-db/wgsl_forge",
+        "etalon",
+        "faer"
+      ],
+      "est_loc": 25000,
+      "prompt_budget_range": [180, 230],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p webnn-core -p webnn-etalon -p webnn-cpu"
+      ],
+      "exit_gate": "WPT webnn/conformance_tests green on Etalon WGSL and CPU SIMD within atol/rtol; zero-copy .p64 load verified",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-7",
+      "title": "HTTP/3 Net, Web Security Policy, WebRTC & Media Utility",
+      "wave": "Wave-2",
+      "depends_on": ["WP-0B"],
+      "peak_workers": 2,
+      "owned_paths": [
+        "crates/net-http3/",
+        "crates/web-security-policy/",
+        "crates/rtc-bridge/",
+        "crates/media-utility/",
+        "crates/media-demux/",
+        "crates/webaudio/"
+      ],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [
+        "hyper",
+        "quinn",
+        "rustls",
+        "aws-lc-rs",
+        "webrtc-rs/rtc",
+        "qualia-audio",
+        "qualia-peer",
+        "rav1d-safe",
+        "opus",
+        "png",
+        "zune-jpeg",
+        "image-webp"
+      ],
+      "est_loc": 35000,
+      "prompt_budget_range": [255, 320],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p net-http3 -p web-security-policy -p rtc-bridge -p media-utility -p media-demux -p webaudio"
+      ],
+      "exit_gate": "WPT fetch/csp/coop/coep green; PQ TLS 1.3 + WebRTC virtual-clock tests green; isolated Media Utility decode verified",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-8",
+      "title": "WASM, Storage, Host Keystore & OS Sandboxes",
+      "wave": "Wave-2",
+      "depends_on": ["WP-0B"],
+      "peak_workers": 2,
+      "owned_paths": [
+        "crates/wasm-host/",
+        "crates/storage-redb/",
+        "crates/host-keystore/",
+        "crates/os-sandbox/",
+        "crates/ipc-broker/"
+      ],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [
+        "wasmtime",
+        "wasmi",
+        "redb",
+        "ipc-channel",
+        "aether-chora-bridge-protocol",
+        "qualia-core-db/q42",
+        "qualia-core-db/crypto",
+        "qap-format-core"
+      ],
+      "est_loc": 28000,
+      "prompt_budget_range": [205, 255],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p wasm-host -p storage-redb -p host-keystore -p os-sandbox -p ipc-broker"
+      ],
+      "exit_gate": "WPT wasm + IndexedDB green; sanctuary_keychain + NIST ACVP PQC/ZK admission tests green; OS sandbox escape tests fail-closed",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-9",
+      "title": "V8 JS Runtime (cppgc) & Generated WebIDL Bindings",
+      "wave": "Wave-2",
+      "depends_on": ["WP-0B", "WP-4", "WP-7", "WP-8"],
+      "peak_workers": 3,
+      "owned_paths": ["crates/js-v8-host/", "crates/dom-v8-bindings/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": ["v8", "webidl-codegen", "etalon-core-remote"],
+      "est_loc": 45000,
+      "generated_loc": 200000,
+      "prompt_budget_range": [335, 420],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p js-v8-host -p dom-v8-bindings"
+      ],
+      "exit_gate": "Test262 + WPT dom/html/events/webgpu green; zero Oilpan GC leaks across 1,000-cycle SPA navigation soak",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-10",
+      "title": "Extended Layout (IFC, Floats, Tables, Pagination)",
+      "wave": "Wave-2",
+      "depends_on": ["WP-0B", "WP-4"],
+      "peak_workers": 2,
+      "owned_paths": ["crates/layout-floats-tables/", "crates/layout-pagination/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": ["layout-fc", "taffy", "parley", "icu4x"],
+      "est_loc": 39000,
+      "prompt_budget_range": [295, 360],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p layout-floats-tables -p layout-pagination"
+      ],
+      "exit_gate": "WPT css/CSS2 floats, tables, IFC, writing modes, and print-to-PDF snapshots green",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-11",
+      "title": "Aether Browser Shell, Forms/IME & Multi-Domain DevTools",
+      "wave": "Wave-3",
+      "depends_on": ["WP-4", "WP-5", "WP-9"],
+      "peak_workers": 2,
+      "owned_paths": ["crates/browser-shell/", "crates/forms-ime/", "crates/devtools-cdp/"],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [
+        "aether-native",
+        "aether-qualia-host",
+        "aether-devtools",
+        "aether-router"
+      ],
+      "est_loc": 30000,
+      "prompt_budget_range": [220, 275],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p browser-shell -p forms-ime -p devtools-cdp"
+      ],
+      "exit_gate": "Headless E2E tests for forms, IME, selection, clipboard, and CDP/Etalon/WebNN/Qualia DevTools panels pass",
+      "status": "blocked",
+      "receipt_ref": null
+    },
+    {
+      "id": "WP-12",
+      "title": "Dual-Web Router, Qualia/Solid Bridge, Extensions & Isolated Compat Helper",
+      "wave": "Wave-2",
+      "depends_on": ["WP-0B", "WP-7", "WP-8", "WP-9"],
+      "peak_workers": 2,
+      "owned_paths": [
+        "crates/protocol-router/",
+        "crates/qualia-web-bridge/",
+        "crates/compat-tab-helper/"
+      ],
+      "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
+      "reused_ecosystem_crates": [
+        "aether-desktop",
+        "vibe",
+        "qualia-solid-bridge",
+        "qap-compiler-engine",
+        "work-graph"
+      ],
+      "est_loc": 34000,
+      "prompt_budget_range": [260, 330],
+      "verification_commands": [
+        "cargo deny check licenses bans advisories sources",
+        "cargo test -p protocol-router -p qualia-web-bridge -p compat-tab-helper"
+      ],
+      "exit_gate": "Dual-web HTTP/qualia/solid routing green; .qap quarantine/activation/rollback green; core browser binary has zero LGPL/MPL linkage",
+      "status": "blocked",
+      "receipt_ref": null
+    }
+  ]
+}
