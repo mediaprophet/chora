@@ -110,7 +110,7 @@
       "prompt_budget_range": [560, 710],
       "gross_token_budget_range": [952500000, 1216500000],
       "exit_gate": "WPT WebNN green on Etalon WGSL + .p64; WebRTC/AV1, CDP/Etalon/Qualia DevTools, .qap extensions & PQ TLS/ZK green",
-      "status": "ready"
+      "status": "done"
     }
   ],
   "work_packets": [
@@ -306,8 +306,8 @@
         "cargo test -p webnn-core -p webnn-etalon -p webnn-cpu"
       ],
       "exit_gate": "WPT webnn/conformance_tests green on Etalon WGSL and CPU SIMD within atol/rtol; zero-copy .p64 load verified",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-6-3f14b2b.json"
     },
     {
       "id": "WP-7",
