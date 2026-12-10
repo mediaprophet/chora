@@ -174,8 +174,8 @@
         "cargo test -p css-syntax"
       ],
       "exit_gate": "WPT css/css-syntax baseline green; zero panics across 1M cargo-fuzz inputs; #![forbid(unsafe_code)]",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-1-88bd194.json"
     },
     {
       "id": "WP-2",
@@ -194,7 +194,7 @@
         "cargo test -p css-selectors"
       ],
       "exit_gate": "WPT css/selectors Slice 1-2 green; Bloom filter verified with zero false negatives; #![forbid(unsafe_code)]",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     },
     {
