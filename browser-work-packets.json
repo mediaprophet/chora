@@ -110,7 +110,7 @@
       "prompt_budget_range": [560, 710],
       "gross_token_budget_range": [952500000, 1216500000],
       "exit_gate": "WPT WebNN green on Etalon WGSL + .p64; WebRTC/AV1, CDP/Etalon/Qualia DevTools, .qap extensions & PQ TLS/ZK green",
-      "status": "blocked"
+      "status": "ready"
     }
   ],
   "work_packets": [
@@ -306,7 +306,7 @@
         "cargo test -p webnn-core -p webnn-etalon -p webnn-cpu"
       ],
       "exit_gate": "WPT webnn/conformance_tests green on Etalon WGSL and CPU SIMD within atol/rtol; zero-copy .p64 load verified",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     },
     {
@@ -419,8 +419,8 @@
         "cargo test -p js-v8-host -p dom-v8-bindings"
       ],
       "exit_gate": "Test262 + WPT dom/html/events/webgpu green; zero Oilpan GC leaks across 1,000-cycle SPA navigation soak",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-9-8e1a0eb.json"
     },
     {
       "id": "WP-10",
@@ -464,7 +464,7 @@
         "cargo test -p browser-shell -p forms-ime -p devtools-cdp"
       ],
       "exit_gate": "Headless E2E tests for forms, IME, selection, clipboard, and CDP/Etalon/WebNN/Qualia DevTools panels pass",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     },
     {
@@ -496,7 +496,7 @@
         "cargo test -p protocol-router -p qualia-web-bridge -p compat-tab-helper"
       ],
       "exit_gate": "Dual-web HTTP/qualia/solid routing green; .qap quarantine/activation/rollback green; core browser binary has zero LGPL/MPL linkage",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     }
   ]
