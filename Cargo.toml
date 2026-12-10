@@ -28,7 +28,11 @@ members = [
     "crates/webaudio",
     "crates/dom-v8-bindings",
     "crates/js-v8-host",
+    "crates/protocol-router",
+    "crates/qualia-web-bridge",
+    "crates/compat-tab-helper",
 ]
+exclude = ["crates/compat-tab-helper/os-webview-bin"]
 resolver = "2"
 
 [workspace.package]

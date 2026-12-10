@@ -1,0 +1,23 @@
+[package]
+name = "protocol-router"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Clean-room Dual-Web router, custom protocol registry, Solid/LDP client, HostMessaging gate, and WebExtensions compatibility"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+cookie = "0.18.3"
+host-capabilities = { path = "../host-capabilities" }
+http = "1"
+ipc-broker = { path = "../ipc-broker" }
+mime = "0.3.18"
+net-http3 = { path = "../net-http3" }
+os-sandbox = { path = "../os-sandbox" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+url = "2.5.9"
+web-security-policy = { path = "../web-security-policy" }

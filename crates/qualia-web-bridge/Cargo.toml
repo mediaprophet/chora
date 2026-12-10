@@ -1,0 +1,29 @@
+[package]
+name = "qualia-web-bridge"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Clean-room QualiaDB, VibeScript, QECP .qap/.qar quarantine, and HostPlugged Solid vault bridge"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+ciborium.workspace = true
+ed25519-dalek = { version = "3.0.0", features = ["rand_core"] }
+fips204 = { version = "0.4.6", default-features = false, features = ["ml-dsa-44", "ml-dsa-65", "ml-dsa-87", "default-rng"] }
+host-capabilities = { path = "../host-capabilities" }
+host-keystore = { path = "../host-keystore" }
+net-http3 = { path = "../net-http3" }
+protocol-router = { path = "../protocol-router" }
+qualia-app-contract = { path = "../../../../qualiaDB/crates/qualia-app-contract" }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+storage-redb = { path = "../storage-redb" }
+subtle = "2.6.1"
+thiserror.workspace = true
+url = "2.5.9"
+vibescript-abi = { path = "../../../../qualiaDB/crates/vibescript-abi" }
+work-graph = { path = "C:/github/qualiaDB/crates/work-graph" }
+zeroize = { version = "1.9.2", features = ["derive"] }

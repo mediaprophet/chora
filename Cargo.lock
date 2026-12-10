@@ -840,6 +840,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "compat-tab-helper"
+version = "0.1.0"
+dependencies = [
+ "aether-chora-bridge-protocol",
+ "browser-abi",
+ "ipc-broker",
+ "os-sandbox",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4590,6 +4604,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
 
 [[package]]
+name = "protocol-router"
+version = "0.1.0"
+dependencies = [
+ "browser-abi",
+ "cookie",
+ "host-capabilities",
+ "http",
+ "ipc-broker",
+ "mime",
+ "net-http3",
+ "os-sandbox",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "url",
+ "web-security-policy",
+]
+
+[[package]]
 name = "psl"
 version = "2.1.276"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4678,6 +4711,31 @@ name = "qualia-audio"
 version = "0.0.41"
 dependencies = [
  "etalon-signal",
+]
+
+[[package]]
+name = "qualia-web-bridge"
+version = "0.1.0"
+dependencies = [
+ "browser-abi",
+ "ciborium",
+ "ed25519-dalek",
+ "fips204",
+ "host-capabilities",
+ "host-keystore",
+ "net-http3",
+ "protocol-router",
+ "qualia-app-contract",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "storage-redb",
+ "subtle",
+ "thiserror 2.0.21",
+ "url",
+ "vibescript-abi",
+ "work-graph",
+ "zeroize",
 ]
 
 [[package]]
@@ -7721,6 +7779,10 @@ name = "winsafe"
 version = "0.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d135d17ab770252ad95e9a872d365cf3090e3be864a34ab46f48555993efc904"
+
+[[package]]
+name = "work-graph"
+version = "0.0.41"
 
 [[package]]
 name = "writeable"

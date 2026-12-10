@@ -107,6 +107,11 @@ exceptions = [
     # WP-9 Clean-Room Crates
     { crate = "dom-v8-bindings", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "js-v8-host", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-12 Clean-Room Crates & First-Party Dependencies
+    { crate = "protocol-router", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "qualia-web-bridge", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "compat-tab-helper", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "work-graph", allow = ["CC-BY-NC-ND-4.0"] },
 ]
 
 [[licenses.clarify]]
@@ -181,6 +186,11 @@ license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
 
 [[licenses.clarify]]
 crate = "cpal"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "work-graph"
 expression = "CC-BY-NC-ND-4.0"
 license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
 
