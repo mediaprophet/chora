@@ -31,6 +31,9 @@ members = [
     "crates/protocol-router",
     "crates/qualia-web-bridge",
     "crates/compat-tab-helper",
+    "crates/forms-ime",
+    "crates/browser-shell",
+    "crates/devtools-cdp",
 ]
 exclude = ["crates/compat-tab-helper/os-webview-bin"]
 resolver = "2"

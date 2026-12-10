@@ -112,6 +112,10 @@ exceptions = [
     { crate = "qualia-web-bridge", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "compat-tab-helper", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "work-graph", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-11 Clean-Room Crates
+    { crate = "forms-ime", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "browser-shell", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "devtools-cdp", allow = ["CC-BY-NC-ND-4.0"] },
 ]
 
 [[licenses.clarify]]

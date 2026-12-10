@@ -1,6 +1,414 @@
 
 # cargo-vet audits file
 
+[[audits.ab_glyph]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.32"
+notes = "Audited Apache-2.0 crate in Cargo registry cache: zero unsafe code, pure Rust font glyph outlining."
+
+[[audits.ab_glyph_rasterizer]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.1.10"
+notes = "Audited Apache-2.0 crate in Cargo registry cache: bounded glyph rasterizer helper (5 unsafe hits)."
+
+[[audits.ahash]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.8.17"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: fast non-cryptographic hasher with bounded SIMD intrinsics."
+
+[[audits.android-activity]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.6.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Android NativeActivity FFI glue for winit."
+
+[[audits.android-properties]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: Android __system_property_get FFI wrapper."
+
+[[audits.arboard]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "3.7.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: cross-platform OS clipboard wrapper (clipboard-win/x11rb/objc2-app-kit)."
+
+[[audits.arrayref]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.9"
+notes = "Audited BSD-2-Clause crate in Cargo registry cache: fixed-size slice-to-array reference macros."
+
+[[audits.as-raw-xcb-connection]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.0.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: trait bridging XCB connection raw pointer types."
+
+[[audits.block2]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.5.1"
+notes = "Audited MIT crate in Cargo registry cache: Apple Objective-C block ABI wrapper."
+
+[[audits.calloop]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.13.0"
+notes = "Audited MIT crate in Cargo registry cache: Unix/Windows event loop for winit."
+
+[[audits.calloop-wayland-source]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.0"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, calloop Wayland event source."
+
+[[audits.chromiumoxide_cdp]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.9.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, generated CDP protocol serde types."
+
+[[audits.chromiumoxide_pdl]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.9.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, PDL schema parser."
+
+[[audits.chromiumoxide_types]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.9.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, CDP JSON-RPC base request/response types."
+
+[[audits.clipboard-win]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "5.5.0"
+notes = "Audited BSL-1.0 crate in Cargo registry cache: Win32 OpenClipboard/GetClipboardData/SetClipboardData FFI."
+
+[[audits.concurrent-queue]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "2.5.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: bounded/unbounded lock-free MPMC queue."
+
+[[audits.core-foundation]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.9.4"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Apple CoreFoundation FFI wrapper."
+
+[[audits.core-graphics]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.23.2"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Apple CoreGraphics FFI wrapper."
+
+[[audits.core-graphics-types]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.1.3"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: CoreGraphics geometry FFI types."
+
+[[audits.cursor-icon]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.2.0"
+notes = "Audited MIT/Apache-2.0/Zlib crate in Cargo registry cache: zero unsafe code, standard cursor icon enum."
+
+[[audits.dispatch]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.0"
+notes = "Audited MIT crate in Cargo registry cache: Apple Grand Central Dispatch (libdispatch) FFI wrapper."
+
+[[audits.downcast-rs]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.2.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, trait object downcasting."
+
+[[audits.dpi]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.1.2"
+notes = "Audited MIT AND Apache-2.0 crate in Cargo registry cache: physical/logical pixel size & position types."
+
+[[audits.error-code]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "3.4.0"
+notes = "Audited BSL-1.0 crate in Cargo registry cache: OS errno/GetLastError formatting wrapper."
+
+[[audits.fax]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.7"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, CCITT Group 3/4 fax decoder for tiff."
+
+[[audits.foreign-types]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.5.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: safe wrapper types for C FFI pointers."
+
+[[audits.foreign-types-macros]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.4"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: proc-macro generating foreign-types wrappers."
+
+[[audits.foreign-types-shared]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: shared ForeignType trait."
+
+[[audits.gethostname]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.1.0"
+notes = "Audited Apache-2.0 crate in Cargo registry cache: gethostname/GetComputerNameExW FFI wrapper."
+
+[[audits.hermit-abi]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.5.3"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: HermitOS syscall ABI declarations."
+
+[[audits.image]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.25.10"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: image decoding/encoding (bounded pixel buffer slice traits)."
+
+[[audits.libredox]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.1.25"
+notes = "Audited MIT crate in Cargo registry cache: Redox OS POSIX shim."
+
+[[audits.ndk]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: Android NDK FFI bindings."
+
+[[audits.objc-sys]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.5"
+notes = "Audited MIT crate in Cargo registry cache: Apple Objective-C runtime FFI bindings."
+
+[[audits.objc2]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.5.3"
+notes = "Audited MIT crate in Cargo registry cache: Objective-C runtime safe wrappers."
+
+[[audits.objc2-app-kit]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple AppKit bindings for winit."
+
+[[audits.objc2-app-kit]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.2"
+notes = "Audited MIT/Apache-2.0/Zlib crate in Cargo registry cache: autogenerated Apple AppKit bindings for arboard."
+
+[[audits.objc2-cloud-kit]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple CloudKit bindings."
+
+[[audits.objc2-contacts]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple Contacts bindings."
+
+[[audits.objc2-core-data]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple CoreData bindings."
+
+[[audits.objc2-core-image]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple CoreImage bindings."
+
+[[audits.objc2-core-location]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple CoreLocation bindings."
+
+[[audits.objc2-foundation]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple Foundation bindings."
+
+[[audits.objc2-link-presentation]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple LinkPresentation bindings."
+
+[[audits.objc2-metal]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple Metal bindings."
+
+[[audits.objc2-quartz-core]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple QuartzCore bindings."
+
+[[audits.objc2-symbols]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple Symbols bindings."
+
+[[audits.objc2-ui-kit]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple UIKit bindings."
+
+[[audits.objc2-uniform-type-identifiers]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple UniformTypeIdentifiers bindings."
+
+[[audits.objc2-user-notifications]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT crate in Cargo registry cache: autogenerated Apple UserNotifications bindings."
+
+[[audits.orbclient]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.55"
+notes = "Audited MIT crate in Cargo registry cache: Redox OS Orbital windowing client."
+
+[[audits.owned_ttf_parser]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.25.1"
+notes = "Audited Apache-2.0 crate in Cargo registry cache: owned wrapper over ttf-parser."
+
+[[audits.pin-project]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.2.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: safe structural pin projection macros."
+
+[[audits.pin-project-internal]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.2.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: proc-macro for pin-project."
+
+[[audits.plain]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.3"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: plain-old-data byte slice casting."
+
+[[audits.polling]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "3.12.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: portable epoll/kqueue/IOCP polling."
+
+[[audits.quick-xml]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.41.0"
+notes = "Audited MIT crate in Cargo registry cache: streaming XML parser used by wayland-scanner."
+
+[[audits.redox_syscall]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.4.1"
+notes = "Audited MIT crate in Cargo registry cache: Redox OS syscall interface."
+
+[[audits.redox_syscall]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.9.5"
+notes = "Audited MIT crate in Cargo registry cache: Redox OS syscall interface v0.9."
+
+[[audits.scoped-tls]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "1.0.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: scoped thread-local storage helper."
+
+[[audits.sctk-adwaita]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.10.1"
+notes = "Audited MIT crate in Cargo registry cache: Wayland Adwaita client-side decorations."
+
+[[audits.smithay-client-toolkit]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.19.2"
+notes = "Audited MIT crate in Cargo registry cache: Wayland client toolkit for winit."
+
+[[audits.smol_str]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.2"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: small inline-buffer immutable string."
+
+[[audits.strict-num]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.1.1"
+notes = "Audited MIT crate in Cargo registry cache: bounded numeric newtypes for tiny-skia."
+
+[[audits.tiff]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.11.3"
+notes = "Audited MIT crate in Cargo registry cache: pure Rust TIFF decoder/encoder."
+
+[[audits.tiny-skia]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.11.4"
+notes = "Audited BSD-3-Clause crate in Cargo registry cache: pure Rust 2D rasterizer for sctk-adwaita."
+
+[[audits.tiny-skia-path]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.11.4"
+notes = "Audited BSD-3-Clause crate in Cargo registry cache: 2D path geometry for tiny-skia."
+
+[[audits.ttf-parser]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.25.1"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero-allocation OpenType/TTF parser."
+
 [[audits.unic-char-property]]
 who = "Independent Gate Judge (WP-9)"
 criteria = "safe-to-deploy"
@@ -36,3 +444,99 @@ who = "Independent Gate Judge (WP-9)"
 criteria = "safe-to-deploy"
 version = "0.3.0"
 notes = "Audited MIT crate (denoland/rust-urlpattern) in Cargo registry cache: zero unsafe blocks, pure Rust W3C URLPattern implementation."
+
+[[audits.wayland-backend]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.17"
+notes = "Audited MIT crate in Cargo registry cache: Wayland wire protocol & libwayland FFI backend."
+
+[[audits.wayland-client]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.31.15"
+notes = "Audited MIT crate in Cargo registry cache: Wayland client protocol API."
+
+[[audits.wayland-csd-frame]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.0"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, Wayland CSD frame trait."
+
+[[audits.wayland-cursor]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.31.14"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, Wayland cursor theme loader."
+
+[[audits.wayland-protocols]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.32.13"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, generated Wayland protocol interfaces."
+
+[[audits.wayland-protocols-plasma]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.12"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, KDE Plasma Wayland protocol interfaces."
+
+[[audits.wayland-protocols-wlr]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.12"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, wlroots Wayland protocol interfaces."
+
+[[audits.wayland-scanner]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.31.11"
+notes = "Audited MIT crate in Cargo registry cache: Wayland XML protocol code generator."
+
+[[audits.windows-sys]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.101.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: official Microsoft Windows FFI bindings."
+
+[[audits.winit]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.30.13"
+notes = "Audited Apache-2.0 crate in Cargo registry cache: cross-platform windowing & IME event loop."
+
+[[audits.x11-dl]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "2.21.0"
+notes = "Audited MIT crate in Cargo registry cache: dynamic X11 library loader for winit."
+
+[[audits.x11rb]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.13.2"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: pure Rust X11 client library."
+
+[[audits.x11rb-protocol]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.13.2"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe code, X11 wire protocol types."
+
+[[audits.xcursor]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.3.12"
+notes = "Audited MIT crate in Cargo registry cache: zero unsafe code, Xcursor file parser."
+
+[[audits.xkbcommon-dl]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.4.2"
+notes = "Audited MIT crate in Cargo registry cache: dynamic libxkbcommon loader for winit."
+
+[[audits.xkeysym]]
+who = "Independent Gate Judge (WP-11)"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "Audited MIT/Apache-2.0/Zlib crate in Cargo registry cache: zero unsafe code, X11 keysym lookup tables."

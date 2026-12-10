@@ -1,0 +1,35 @@
+[package]
+name = "browser-shell"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Clean-room multi-tab browser shell, omnibox, redb persistence, downloads, reader mode, permissions, and winit/headless driver"
+
+[dependencies]
+a11y-bridge = { path = "../a11y-bridge" }
+bitflags.workspace = true
+browser-abi = { path = "../browser-abi" }
+css-cascade = { path = "../css-cascade" }
+css-layout-bridge = { path = "../css-layout-bridge" }
+css-selectors = { path = "../css-selectors" }
+css-syntax = { path = "../css-syntax" }
+devtools-cdp = { path = "../devtools-cdp" }
+dom-core = { path = "../dom-core" }
+dom-v8-bindings = { path = "../dom-v8-bindings" }
+forms-ime = { path = "../forms-ime" }
+host-capabilities = { path = "../host-capabilities" }
+js-v8-host = { path = "../js-v8-host" }
+layout-fc = { path = "../layout-fc" }
+net-http3 = { path = "../net-http3" }
+render-vello-etalon = { path = "../render-vello-etalon" }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11.3"
+storage-redb = { path = "../storage-redb" }
+text-parley = { path = "../text-parley" }
+thiserror.workspace = true
+url = "2.5.9"
+web-security-policy = { path = "../web-security-policy" }
+winit = "0.30.13"

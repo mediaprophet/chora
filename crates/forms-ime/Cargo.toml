@@ -1,0 +1,27 @@
+[package]
+name = "forms-ime"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Clean-room HTML5 form controls, UAX #29 selection/caret, clipboard, drag-and-drop, and CJK/dead-key IME"
+
+[dependencies]
+a11y-bridge = { path = "../a11y-bridge" }
+accesskit = "0.25.2"
+arboard = "3.7.0"
+bitflags.workspace = true
+browser-abi = { path = "../browser-abi" }
+css-cascade = { path = "../css-cascade" }
+css-layout-bridge = { path = "../css-layout-bridge" }
+dom-core = { path = "../dom-core" }
+host-capabilities = { path = "../host-capabilities" }
+icu_segmenter = "2.3.0"
+layout-fc = { path = "../layout-fc" }
+render-vello-etalon = { path = "../render-vello-etalon" }
+serde.workspace = true
+serde_json.workspace = true
+text-parley = { path = "../text-parley" }
+thiserror.workspace = true
+winit = "0.30.13"
