@@ -49,6 +49,10 @@
       "crates/host-capabilities"
     ],
     "msrv": "1.92.0",
+    "reuse_first_gate": {
+      "max_net_loc_without_crate_check": 300,
+      "rule": "Before any worker writes >300 net LoC of standard spec, parser, demuxer, sandbox, clipboard, or protocol logic, the WP Sub-Planner must confirm no vetted permissive crate covers it."
+    },
     "circuit_breaker": {
       "max_consecutive_prompts_without_assertion_gain": 3,
       "action": "halt_worker_and_escalate_to_sub_planner"
@@ -233,8 +237,8 @@
         "cargo test -p dom-core -p layout-fc -p css-layout-bridge"
       ],
       "exit_gate": "Oilpan GC cycle-leak tests pass; layout-box JSON snapshots match; aether-native migrated off stylo with zero MPL-2.0",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-4-3de1d0c.json"
     },
     {
       "id": "WP-5",
@@ -256,10 +260,15 @@
         "parley",
         "hayro-interpret",
         "pdf-writer",
-        "accesskit"
+        "accesskit",
+        "unicode-bidi",
+        "png",
+        "zune-jpeg",
+        "image-webp",
+        "gif"
       ],
-      "est_loc": 22000,
-      "prompt_budget_range": [150, 185],
+      "est_loc": 15000,
+      "prompt_budget_range": [100, 125],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p render-vello-etalon -p text-parley -p pdf-vello -p a11y-bridge"
@@ -282,8 +291,8 @@
         "etalon",
         "faer"
       ],
-      "est_loc": 25000,
-      "prompt_budget_range": [180, 230],
+      "est_loc": 16000,
+      "prompt_budget_range": [115, 145],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p webnn-core -p webnn-etalon -p webnn-cpu"
@@ -317,12 +326,22 @@
         "qualia-peer",
         "rav1d-safe",
         "opus",
+        "matroska-demuxer",
+        "webm-iterable",
+        "content-security-policy",
+        "cookie",
+        "cookie_store",
+        "psl",
+        "mime",
+        "encoding_rs",
+        "http-body-util",
         "png",
         "zune-jpeg",
-        "image-webp"
+        "image-webp",
+        "gif"
       ],
-      "est_loc": 35000,
-      "prompt_budget_range": [255, 320],
+      "est_loc": 18000,
+      "prompt_budget_range": [130, 165],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p net-http3 -p web-security-policy -p rtc-bridge -p media-utility -p media-demux -p webaudio"
@@ -350,13 +369,16 @@
         "wasmi",
         "redb",
         "ipc-channel",
+        "landlock",
+        "seccompiler",
+        "windows-sys",
         "aether-chora-bridge-protocol",
         "qualia-core-db/q42",
         "qualia-core-db/crypto",
         "qap-format-core"
       ],
-      "est_loc": 28000,
-      "prompt_budget_range": [205, 255],
+      "est_loc": 15000,
+      "prompt_budget_range": [110, 140],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p wasm-host -p storage-redb -p host-keystore -p os-sandbox -p ipc-broker"
@@ -373,10 +395,10 @@
       "peak_workers": 3,
       "owned_paths": ["crates/js-v8-host/", "crates/dom-v8-bindings/"],
       "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
-      "reused_ecosystem_crates": ["v8", "webidl-codegen", "etalon-core-remote"],
-      "est_loc": 45000,
+      "reused_ecosystem_crates": ["v8", "webidl-codegen", "encoding_rs", "url", "mime", "etalon-core-remote"],
+      "est_loc": 32000,
       "generated_loc": 200000,
-      "prompt_budget_range": [335, 420],
+      "prompt_budget_range": [235, 295],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p js-v8-host -p dom-v8-bindings"
@@ -393,9 +415,9 @@
       "peak_workers": 2,
       "owned_paths": ["crates/layout-floats-tables/", "crates/layout-pagination/"],
       "forbidden_paths": ["C:/github/chora", "crates/browser-abi/", "crates/host-capabilities/"],
-      "reused_ecosystem_crates": ["layout-fc", "taffy", "parley", "icu4x"],
-      "est_loc": 39000,
-      "prompt_budget_range": [295, 360],
+      "reused_ecosystem_crates": ["layout-fc", "taffy", "parley", "icu4x", "unicode-bidi"],
+      "est_loc": 30000,
+      "prompt_budget_range": [225, 275],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p layout-floats-tables -p layout-pagination"
@@ -416,10 +438,12 @@
         "aether-native",
         "aether-qualia-host",
         "aether-devtools",
-        "aether-router"
+        "aether-router",
+        "chromiumoxide_cdp",
+        "arboard"
       ],
-      "est_loc": 30000,
-      "prompt_budget_range": [220, 275],
+      "est_loc": 17000,
+      "prompt_budget_range": [125, 155],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p browser-shell -p forms-ime -p devtools-cdp"
@@ -445,10 +469,13 @@
         "vibe",
         "qualia-solid-bridge",
         "qap-compiler-engine",
-        "work-graph"
+        "work-graph",
+        "mime",
+        "cookie",
+        "url"
       ],
-      "est_loc": 34000,
-      "prompt_budget_range": [260, 330],
+      "est_loc": 19000,
+      "prompt_budget_range": [140, 175],
       "verification_commands": [
         "cargo deny check licenses bans advisories sources",
         "cargo test -p protocol-router -p qualia-web-bridge -p compat-tab-helper"
