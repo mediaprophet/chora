@@ -362,8 +362,8 @@
         "cargo test -p net-http3 -p web-security-policy -p rtc-bridge -p media-utility -p media-demux -p webaudio"
       ],
       "exit_gate": "WPT fetch/csp/coop/coep green; PQ TLS 1.3 + WebRTC virtual-clock tests green; isolated Media Utility decode verified",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-7-9c1d3be.json"
     },
     {
       "id": "WP-8",
@@ -419,7 +419,7 @@
         "cargo test -p js-v8-host -p dom-v8-bindings"
       ],
       "exit_gate": "Test262 + WPT dom/html/events/webgpu green; zero Oilpan GC leaks across 1,000-cycle SPA navigation soak",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     },
     {
