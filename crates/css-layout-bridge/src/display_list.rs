@@ -18,6 +18,12 @@ pub fn build_display_list<'a>(
     viewport: LayoutSize,
 ) -> DisplayList {
     let mut items = Vec::new();
+    if let Some(canvas_bg) = resolve_canvas_background(root, tree, styles) {
+        items.push(DisplayItem::SolidRect {
+            rect: LayoutRect::new(0.0, 0.0, viewport.width, viewport.height),
+            color: canvas_bg,
+        });
+    }
     emit_box_recursive(
         root,
         LayoutPoint { x: 0.0, y: 0.0 },
@@ -27,6 +33,52 @@ pub fn build_display_list<'a>(
         &mut items,
     );
     DisplayList { items, viewport }
+}
+
+/// CSS Backgrounds & Borders Level 3 §2.11.2:
+/// Propagate the root element (`<html>`) background, or if transparent, the `<body>`
+/// element's background, to the full viewport canvas.
+fn resolve_canvas_background(
+    root: &LayoutBox,
+    tree: &DocumentTree,
+    styles: &DocumentStyleHost,
+) -> Option<RgbaColor> {
+    let is_doc_or_html = tree.node(root.node).is_some_and(|n| match &n.kind {
+        dom_core::NodeKind::Document => true,
+        dom_core::NodeKind::Element(el) => el.tag_name.eq_ignore_ascii_case("html"),
+        _ => false,
+    });
+    if !is_doc_or_html {
+        return None;
+    }
+    if let Some(st) = styles.resolved_style(root.node)
+        && st.base.background_color.a > 0
+    {
+        return Some(st.base.background_color);
+    }
+    let mut stack: Vec<&LayoutBox> = root.children.iter().rev().collect();
+    while let Some(child) = stack.pop() {
+        if let Some(node) = tree.node(child.node)
+            && let dom_core::NodeKind::Element(el) = &node.kind
+        {
+            if el.tag_name.eq_ignore_ascii_case("html")
+                && let Some(st) = styles.resolved_style(child.node)
+                && st.base.background_color.a > 0
+            {
+                return Some(st.base.background_color);
+            }
+            if el.tag_name.eq_ignore_ascii_case("body")
+                && let Some(st) = styles.resolved_style(child.node)
+                && st.base.background_color.a > 0
+            {
+                return Some(st.base.background_color);
+            }
+        }
+        for c in child.children.iter().rev() {
+            stack.push(c);
+        }
+    }
+    None
 }
 
 fn emit_box_recursive<'a>(

@@ -37,6 +37,7 @@ members = [
     "crates/webnn-core",
     "crates/webnn-cpu",
     "crates/webnn-etalon",
+    "crates/chora-browser",
 ]
 exclude = ["crates/compat-tab-helper/os-webview-bin"]
 resolver = "2"

@@ -870,6 +870,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "chora-browser"
+version = "0.1.0"
+dependencies = [
+ "a11y-bridge",
+ "anyrender",
+ "browser-abi",
+ "css-cascade",
+ "css-layout-bridge",
+ "dom-core",
+ "etalon",
+ "js-v8-host",
+ "layout-fc",
+ "layout-floats-tables",
+ "net-http3",
+ "pdf-vello",
+ "peniko",
+ "pollster",
+ "qualia-web-bridge",
+ "render-vello-etalon",
+ "text-parley",
+ "tokio",
+ "url",
+ "winit",
+]
+
+[[package]]
 name = "chromiumoxide_cdp"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

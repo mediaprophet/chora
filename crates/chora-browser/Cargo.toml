@@ -1,0 +1,34 @@
+[package]
+name = "chora-browser"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Runnable Clean-Room Rust Browser CLI & headless/GPU renderer wiring net-http3, dom-core, css-*, layout-fc, render-vello-etalon, pdf-vello, and a11y-bridge"
+
+[[bin]]
+name = "chora-browser"
+path = "src/main.rs"
+
+[dependencies]
+a11y-bridge = { path = "../a11y-bridge" }
+anyrender = "0.14.0"
+browser-abi = { path = "../browser-abi" }
+css-cascade = { path = "../css-cascade" }
+css-layout-bridge = { path = "../css-layout-bridge" }
+dom-core = { path = "../dom-core" }
+etalon = { path = "C:/github/etalon/etalon", default-features = false, features = ["std", "wgsl", "noop", "vulkan", "dx12", "metal", "gles"] }
+js-v8-host = { path = "../js-v8-host" }
+layout-fc = { path = "../layout-fc" }
+layout-floats-tables = { path = "../layout-floats-tables" }
+net-http3 = { path = "../net-http3" }
+pdf-vello = { path = "../pdf-vello" }
+peniko = "0.6.1"
+pollster = "0.4"
+qualia-web-bridge = { path = "../qualia-web-bridge" }
+render-vello-etalon = { path = "../render-vello-etalon" }
+text-parley = { path = "../text-parley" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+url = "2.5"
+winit = "0.30.13"
