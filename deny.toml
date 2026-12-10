@@ -44,6 +44,13 @@ exceptions = [
     { crate = "text-parley", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "pdf-vello", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "a11y-bridge", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-8 Clean-Room Crates & First-Party Bridge Protocol
+    { crate = "wasm-host", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "storage-redb", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "host-keystore", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "os-sandbox", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "ipc-broker", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "aether-chora-bridge-protocol", allow = ["CC-BY-NC-ND-4.0"] },
     # Etalon GPU Stack (C:/github/etalon)
     { crate = "etalon", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "etalon-core", allow = ["CC-BY-NC-ND-4.0"] },

@@ -13,6 +13,11 @@ members = [
     "crates/text-parley",
     "crates/pdf-vello",
     "crates/a11y-bridge",
+    "crates/wasm-host",
+    "crates/storage-redb",
+    "crates/host-keystore",
+    "crates/os-sandbox",
+    "crates/ipc-broker",
 ]
 resolver = "2"
 

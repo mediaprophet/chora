@@ -1,0 +1,17 @@
+[package]
+name = "wasm-host"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room WebAssembly sandboxed runtime host (wasmtime 51 pooling + wasmi 2 micro-interpreter)"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+wasmtime = { version = "51.0.1", default-features = false, features = ["runtime", "cranelift", "pooling-allocator", "std", "threads", "gc", "gc-drc", "gc-null", "wat"] }
+wasmi = { version = "2.0.5", default-features = false, features = ["std", "validate", "wat", "simd"] }

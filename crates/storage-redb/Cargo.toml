@@ -1,0 +1,21 @@
+[package]
+name = "storage-redb"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room origin-partitioned storage engine (redb 5.0, IndexedDB, private-browsing InMemoryBackend, Sanctuary .q42/.qar bridge)"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+redb = "5.0.1"
+sha2 = "0.11.3"
+ciborium = "0.2.2"
+
+[dev-dependencies]
+tempfile = "3"

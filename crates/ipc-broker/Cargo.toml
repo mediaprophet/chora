@@ -1,0 +1,21 @@
+[package]
+name = "ipc-broker"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Trusted parent-worker IPC broker uniting ipc-channel, CHOR v1 framing, FrameMailbox, and HostMessaging"
+
+[dependencies]
+aether-chora-bridge-protocol = { path = "../../../../Aether/packages/chora-bridge-protocol" }
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+ipc-channel = "0.23.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+
+[[test]]
+name = "broker_lifecycle"
+harness = false

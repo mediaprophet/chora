@@ -1,0 +1,49 @@
+[package]
+name = "host-keystore"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room Sanctuary & WebCrypto host keystore admission, FIPS 203/204/205 PQC, X-Wing/CNSA2, threshold custody, SD-NQuin, and FRI/STARK verification"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+ciborium = "0.2.2"
+subtle = "2.6.1"
+zeroize = { version = "1.9.2", features = ["derive"] }
+blake3 = { version = "1.8.9", default-features = false, features = ["pure"] }
+sha2 = "0.11.3"
+sha3 = "0.12.0"
+hmac = "0.13.0"
+hkdf = "0.13.0"
+aes-gcm = "0.11.1"
+chacha20poly1305 = "0.11.0"
+argon2 = "0.5.3"
+pbkdf2 = { version = "0.13.0", features = ["hmac"] }
+ed25519-dalek = { version = "3.0.0", features = ["rand_core"] }
+x25519-dalek = { version = "3.0.0", features = ["static_secrets", "zeroize"] }
+fips203 = { version = "0.4.3", default-features = false, features = ["ml-kem-512", "ml-kem-768", "ml-kem-1024", "default-rng"] }
+fips204 = { version = "0.4.6", default-features = false, features = ["ml-dsa-44", "ml-dsa-65", "ml-dsa-87", "default-rng"] }
+fips205 = { version = "0.4.1", default-features = false, features = [
+    "slh_dsa_sha2_128s",
+    "slh_dsa_sha2_128f",
+    "slh_dsa_sha2_192s",
+    "slh_dsa_sha2_192f",
+    "slh_dsa_sha2_256s",
+    "slh_dsa_sha2_256f",
+    "slh_dsa_shake_128s",
+    "slh_dsa_shake_128f",
+    "slh_dsa_shake_192s",
+    "slh_dsa_shake_192f",
+    "slh_dsa_shake_256s",
+    "slh_dsa_shake_256f",
+    "default-rng",
+] }
+fn-dsa = "0.4.0"
+hqc-kem = { version = "0.1.0-rc.2", default-features = false, features = ["kgen", "ecap", "dcap", "alloc"] }
+getrandom = "0.4"
