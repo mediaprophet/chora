@@ -438,8 +438,8 @@
         "cargo test -p layout-floats-tables -p layout-pagination"
       ],
       "exit_gate": "WPT css/CSS2 floats, tables, IFC, writing modes, and print-to-PDF snapshots green",
-      "status": "ready",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-10-bafac31.json"
     },
     {
       "id": "WP-11",
