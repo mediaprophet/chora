@@ -1,0 +1,23 @@
+[package]
+name = "media-utility"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Sandboxed Media Utility Process: rav1d AV1, pure-Rust Opus, bounded raster, and OS-native codec FFI boundary"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+media-demux = { path = "../media-demux" }
+audio-opus-codec = { path = "../../../../hypermedia-production/crates/audio-opus-codec" }
+bitstream-codec = { path = "../../../../hypermedia-production/crates/bitstream-codec" }
+color-transforms = { path = "../../../../hypermedia-production/crates/color-transforms" }
+rav1d = { version = "1.1.0", default-features = false, features = ["bitdepth_8", "bitdepth_16"] }
+png = "0.18.1"
+zune-jpeg = "0.5.15"
+image-webp = "0.2.5"
+gif = "0.14.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"

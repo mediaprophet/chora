@@ -18,6 +18,12 @@ members = [
     "crates/host-keystore",
     "crates/os-sandbox",
     "crates/ipc-broker",
+    "crates/web-security-policy",
+    "crates/net-http3",
+    "crates/rtc-bridge",
+    "crates/media-demux",
+    "crates/media-utility",
+    "crates/webaudio",
 ]
 resolver = "2"
 
@@ -51,3 +57,4 @@ etalon-core-deps-emscripten = { path = "C:/github/etalon/etalon-core/platform-de
 etalon-core-deps-linux-android-bsd = { path = "C:/github/etalon/etalon-core/platform-deps/linux-android-bsd" }
 etalon-core-deps-wasm = { path = "C:/github/etalon/etalon-core/platform-deps/wasm" }
 etalon-core-deps-windows = { path = "C:/github/etalon/etalon-core/platform-deps/windows" }
+etalon-signal = { path = "C:/github/etalon/crates/etalon-signal" }

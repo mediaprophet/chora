@@ -1,0 +1,21 @@
+[package]
+name = "web-security-policy"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room Web Security Policy engine (CSP3, Trusted Types, COOP/COEP/CORP, CORS, Mixed Content, Permissions-Policy, CHIPS)"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+host-capabilities = { path = "../host-capabilities" }
+content-security-policy = "0.9.0"
+cookie = "0.18"
+cookie_store = "0.22.1"
+http = "1"
+psl = "2.1.276"
+publicsuffix = "2.3.0"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+url = "2.5"

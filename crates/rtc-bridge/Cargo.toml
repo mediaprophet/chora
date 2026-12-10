@@ -1,0 +1,16 @@
+[package]
+name = "rtc-bridge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room sans-I/O WebRTC bridge over webrtc-rs/rtc (aws-lc-rs)"
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+bytes = "1"
+host-capabilities = { path = "../host-capabilities" }
+rtc = { version = "0.21.3", default-features = false, features = ["crypto-aws-lc-rs"] }
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"

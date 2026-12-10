@@ -1,0 +1,24 @@
+[package]
+name = "webaudio"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room W3C WebAudio 128-sample render graph, OfflineAudioContext, qualia-audio HRTF/HOA spatializer, and optional CPAL sink"
+
+[features]
+default = []
+cpal-output = ["dep:cpal"]
+
+[dependencies]
+browser-abi = { path = "../browser-abi" }
+qualia-audio = { path = "../../../../qualiaDB/crates/qualia-audio", default-features = false, features = ["cpu-reference"] }
+etalon-signal = { path = "C:/github/etalon/crates/etalon-signal" }
+cpal = { package = "cpal", path = "../../../../hypermedia-production/crates/audio-device-cpal", optional = true }
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+
+[dev-dependencies]
+media-demux = { path = "../media-demux" }
+media-utility = { path = "../media-utility" }

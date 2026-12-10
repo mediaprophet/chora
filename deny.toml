@@ -3,6 +3,14 @@
 
 [graph]
 all-features = true
+targets = [
+    "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+]
 
 [advisories]
 version = 2
@@ -25,6 +33,8 @@ allow = [
     "BSL-1.0",
     "Unicode-3.0",
     "Unlicense",
+    "CDLA-Permissive-2.0",
+    "CC0-1.0",
 ]
 
 # First-party clean-room workspace crates use CC-BY-NC-ND-4.0 (transitioning to Permissive Commons).
@@ -78,6 +88,19 @@ exceptions = [
     { crate = "vector-hybrid-render-adapter", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "vector-hybrid-renderer", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "vector-hybrid-shaders", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-7 Clean-Room Crates & First-Party / Adopted Dependencies
+    { crate = "web-security-policy", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "net-http3", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "rtc-bridge", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "media-demux", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "media-utility", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "webaudio", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "etalon-signal", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "media-ogg", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "audio-opus-codec", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "bitstream-codec", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "color-transforms", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "cpal", allow = ["CC-BY-NC-ND-4.0"] },
 ]
 
 [[licenses.clarify]]
@@ -127,6 +150,31 @@ license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
 
 [[licenses.clarify]]
 crate = "vector-hybrid-shaders"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "media-ogg"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "audio-opus-codec"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "bitstream-codec"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "color-transforms"
+expression = "CC-BY-NC-ND-4.0"
+license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
+
+[[licenses.clarify]]
+crate = "cpal"
 expression = "CC-BY-NC-ND-4.0"
 license-files = [{ path = "../../LICENSE", hash = 0x7f61eced }]
 

@@ -1,0 +1,42 @@
+[package]
+name = "net-http3"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room PQ TLS 1.3, HTTP/1.1/2/3, WebSocket, Custom Protocol & Solid/LDP/WebID-TLS networking stack"
+
+[dependencies]
+aws-lc-rs = "1.19.0"
+browser-abi = { path = "../browser-abi" }
+bytes = "1"
+encoding_rs = "0.8.44"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+host-capabilities = { path = "../host-capabilities" }
+http = "1"
+http-body-util = "0.1.5"
+hyper = { version = "1.13", features = ["client", "http1", "http2"] }
+hyper-util = { version = "0.1.22", features = ["client", "client-legacy", "http1", "http2", "tokio"] }
+log = "0.4"
+mime = "0.3.18"
+quinn = { version = "0.11.12", default-features = false, features = ["rustls-aws-lc-rs", "runtime-tokio", "platform-verifier", "log", "bloom"] }
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "tls12", "logging", "std"] }
+rustls-pki-types = "1.16.0"
+rustls-platform-verifier = "0.7"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+tokio = { version = "1", features = ["full"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws-lc-rs", "tls12", "logging"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "__rustls-tls"] }
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
+url = "2.5"
+web-security-policy = { path = "../web-security-policy" }
+webpki-roots = "1.0"
+
+[dev-dependencies]
+hyper = { version = "1.13", features = ["full"] }
+hyper-util = { version = "0.1.22", features = ["full"] }
+rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
