@@ -943,8 +943,202 @@ fn event_op_init_event_callback(scope: &mut v8::PinScope<'_, '_>, args: v8::Func
     rv.set(v8::undefined(scope).into());
 }
 
+/// Stable Oilpan GC wrapper tag for WebIDL interface `AbortSignal`.
+pub const ABORT_SIGNAL_GC_TAG: u16 = 4;
+
+/// Safe state record for WebIDL `AbortSignal` backed by `browser_abi` GC contracts.
+pub struct AbortSignalState {
+    pub gc_tag: browser_abi::gc::GcWrapperTag,
+    pub gc_slot_id: u64,
+    pub js_wrapper: v8::TracedReference<v8::Value>,
+    pub aborted: bool,
+    pub onabort: v8::TracedReference<v8::Value>,
+}
+
+impl Default for AbortSignalState {
+    fn default() -> Self {
+        Self {
+            gc_tag: browser_abi::gc::GcWrapperTag(ABORT_SIGNAL_GC_TAG),
+            gc_slot_id: 0,
+            js_wrapper: v8::TracedReference::empty(),
+            aborted: Default::default(),
+            onabort: v8::TracedReference::empty(),
+        }
+    }
+}
+
+impl browser_abi::gc::GcTraced for AbortSignalState {
+    fn trace(&self, visitor: &mut dyn browser_abi::gc::GcVisitor) {
+        visitor.visit_slot(self.gc_tag, self.gc_slot_id, browser_abi::gc::GcSlotKind::TracedReference);
+        visitor.visit_slot(self.gc_tag, self.gc_slot_id, browser_abi::gc::GcSlotKind::TracedReference);
+    }
+}
+
+impl browser_abi::gc::GcObject for AbortSignalState {
+    fn gc_type_name(&self) -> &'static core::ffi::CStr {
+        c"AbortSignalState"
+    }
+}
+
+impl v8::cppgc::Traced for AbortSignalState {
+    fn trace(&self, visitor: &mut v8::cppgc::Visitor) {
+        visitor.trace(&self.js_wrapper);
+        visitor.trace(&self.onabort);
+    }
+}
+
+pub struct AbortSignalWrapper {
+    pub inner: v8::cppgc::GcCell<AbortSignalState>,
+    pub lifecycle: Option<WrapperLifecycleCounters>,
+}
+
+impl Drop for AbortSignalWrapper {
+    fn drop(&mut self) {
+        if let Some(ref lc) = self.lifecycle {
+            lc.drop_calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+    }
+}
+
+#[allow(unsafe_code)]
+// SAFETY: All `v8::cppgc::Member`, `WeakMember`, and `TracedReference` fields in `self.inner`
+// are visited via `visitor.trace(&self.inner)`, which delegates to `<AbortSignalState as v8::cppgc::Traced>::trace`.
+unsafe impl v8::cppgc::GarbageCollected for AbortSignalWrapper {
+    fn trace(&self, visitor: &mut v8::cppgc::Visitor) {
+        if let Some(ref lc) = self.lifecycle {
+            lc.trace_calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+        visitor.trace(&self.inner);
+    }
+
+    fn get_name(&self) -> &'static std::ffi::CStr {
+        c"AbortSignalWrapper"
+    }
+}
+
+pub fn install_abort_signal_template<'s>(scope: &mut v8::PinScope<'s, '_>) -> v8::Local<'s, v8::FunctionTemplate> {
+    let tmpl = v8::FunctionTemplate::new(scope, abort_signal_constructor_callback);
+    let class_name = v8::String::new(scope, "AbortSignal").expect("valid V8 class name");
+    tmpl.set_class_name(class_name);
+    let proto = tmpl.prototype_template(scope);
+    if let Some(key) = v8::String::new(scope, "aborted") {
+        let getter = v8::FunctionTemplate::new(scope, abort_signal_get_aborted_callback);
+        let setter = None;
+        proto.set_accessor_property(key.into(), Some(getter), setter, v8::PropertyAttribute::NONE);
+    }
+    if let Some(key) = v8::String::new(scope, "onabort") {
+        let getter = v8::FunctionTemplate::new(scope, abort_signal_get_onabort_callback);
+        let setter = Some(v8::FunctionTemplate::new(scope, abort_signal_set_onabort_callback));
+        proto.set_accessor_property(key.into(), Some(getter), setter, v8::PropertyAttribute::NONE);
+    }
+    tmpl
+}
+
+pub fn wrap_new_abort_signal_with_template<'s>(scope: &mut v8::PinScope<'s, '_>, tmpl: v8::Local<'s, v8::FunctionTemplate>, mut state: AbortSignalState, lifecycle: Option<WrapperLifecycleCounters>) -> v8::Local<'s, v8::Object> {
+    let obj = tmpl.instance_template(scope).new_instance(scope).expect("instance_template new_instance");
+    debug_assert!(obj.is_api_wrapper());
+    state.js_wrapper.reset(scope, Some(obj.into()));
+    let wrapper = AbortSignalWrapper { inner: v8::cppgc::GcCell::new(state), lifecycle };
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `member` is immediately bound to `obj` via `Object::wrap` within this HandleScope.
+        let cpp_heap = scope.get_cpp_heap().expect("isolate must have CppHeap");
+        let member = unsafe { v8::cppgc::make_garbage_collected(cpp_heap, wrapper) };
+        // SAFETY: `ABORT_SIGNAL_GC_TAG` uniquely identifies `AbortSignalWrapper` within this heap.
+        unsafe { v8::Object::wrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, obj, &member) };
+    }
+    obj
+}
+
+pub fn wrap_new_abort_signal<'s>(scope: &mut v8::PinScope<'s, '_>, state: AbortSignalState, lifecycle: Option<WrapperLifecycleCounters>) -> v8::Local<'s, v8::Object> {
+    let tmpl = install_abort_signal_template(scope);
+    wrap_new_abort_signal_with_template(scope, tmpl, state, lifecycle)
+}
+
+pub fn with_abort_signal_state<R>(scope: &mut v8::PinScope<'_, '_>, obj: v8::Local<'_, v8::Object>, f: impl FnOnce(&AbortSignalState) -> R) -> Option<R> {
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `unwrap` checks `ABORT_SIGNAL_GC_TAG` and returns `None` if `obj` does not wrap `AbortSignalWrapper`.
+        let ptr = unsafe { v8::Object::unwrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, obj) }?;
+        // SAFETY: `ptr` stays on the stack within this `PinScope` and is not mutated during `f`.
+        let wrapper = unsafe { ptr.as_ref() };
+        Some(f(wrapper.inner.get(scope)))
+    }
+}
+
+pub fn with_abort_signal_state_mut<R>(scope: &mut v8::PinScope<'_, '_>, obj: v8::Local<'_, v8::Object>, f: impl FnOnce(&mut AbortSignalState) -> R) -> Option<R> {
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `unwrap` checks `ABORT_SIGNAL_GC_TAG` and returns `None` if `obj` does not wrap `AbortSignalWrapper`.
+        let ptr = unsafe { v8::Object::unwrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, obj) }?;
+        // SAFETY: `ptr` stays on the stack within this `PinScope` and mutable access is mediated by `GcCell`.
+        let wrapper = unsafe { ptr.as_ref() };
+        Some(f(wrapper.inner.get_mut(scope)))
+    }
+}
+
+fn abort_signal_constructor_callback(scope: &mut v8::PinScope<'_, '_>, args: v8::FunctionCallbackArguments, mut rv: v8::ReturnValue) {
+    let this = args.this();
+    if !this.is_api_wrapper() {
+        return;
+    }
+    let mut state = AbortSignalState::default();
+    state.js_wrapper.reset(scope, Some(this.into()));
+    let wrapper = AbortSignalWrapper { inner: v8::cppgc::GcCell::new(state), lifecycle: None };
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `member` is immediately bound to `this` via `Object::wrap`.
+        let cpp_heap = scope.get_cpp_heap().expect("isolate must have CppHeap");
+        let member = unsafe { v8::cppgc::make_garbage_collected(cpp_heap, wrapper) };
+        // SAFETY: `ABORT_SIGNAL_GC_TAG` uniquely identifies `AbortSignalWrapper` within this heap.
+        unsafe { v8::Object::wrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, this, &member) };
+    }
+    rv.set(this.into());
+}
+
+fn abort_signal_get_aborted_callback(scope: &mut v8::PinScope<'_, '_>, args: v8::FunctionCallbackArguments, mut rv: v8::ReturnValue) {
+    let this = args.this();
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `unwrap` checks `ABORT_SIGNAL_GC_TAG` before accessing `AbortSignalWrapper`.
+        let Some(ptr) = (unsafe { v8::Object::unwrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, this) }) else { return; };
+        let wrapper = unsafe { ptr.as_ref() };
+        let state = wrapper.inner.get(scope);
+        rv.set(v8::Boolean::new(scope, state.aborted).into());
+    }
+}
+
+fn abort_signal_get_onabort_callback(scope: &mut v8::PinScope<'_, '_>, args: v8::FunctionCallbackArguments, mut rv: v8::ReturnValue) {
+    let this = args.this();
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `unwrap` checks `ABORT_SIGNAL_GC_TAG` before accessing `AbortSignalWrapper`.
+        let Some(ptr) = (unsafe { v8::Object::unwrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, this) }) else { return; };
+        let wrapper = unsafe { ptr.as_ref() };
+        let state = wrapper.inner.get(scope);
+        if let Some(val) = state.onabort.get(scope) {
+            rv.set(val);
+        } else {
+            rv.set(v8::null(scope).into());
+        }
+    }
+}
+
+fn abort_signal_set_onabort_callback(scope: &mut v8::PinScope<'_, '_>, args: v8::FunctionCallbackArguments, _rv: v8::ReturnValue) {
+    let this = args.this();
+    let value = args.get(0);
+    #[allow(unsafe_code)]
+    {
+        // SAFETY: `unwrap` checks `ABORT_SIGNAL_GC_TAG` before mutating `AbortSignalWrapper`.
+        let Some(ptr) = (unsafe { v8::Object::unwrap::<ABORT_SIGNAL_GC_TAG, AbortSignalWrapper>(scope, this) }) else { return; };
+        let wrapper = unsafe { ptr.as_ref() };
+        let new_ref = v8::TracedReference::new(scope, value);
+        wrapper.inner.get_mut(scope).onabort = new_ref;
+    }
+}
+
 /// Stable Oilpan GC wrapper tag for WebIDL interface `Navigator`.
-pub const NAVIGATOR_GC_TAG: u16 = 4;
+pub const NAVIGATOR_GC_TAG: u16 = 5;
 
 /// Safe state record for WebIDL `Navigator` backed by `browser_abi` GC contracts.
 pub struct NavigatorState {

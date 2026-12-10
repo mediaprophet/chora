@@ -104,6 +104,9 @@ exceptions = [
     { crate = "bitstream-codec", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "color-transforms", allow = ["CC-BY-NC-ND-4.0"] },
     { crate = "cpal", allow = ["CC-BY-NC-ND-4.0"] },
+    # WP-9 Clean-Room Crates
+    { crate = "dom-v8-bindings", allow = ["CC-BY-NC-ND-4.0"] },
+    { crate = "js-v8-host", allow = ["CC-BY-NC-ND-4.0"] },
 ]
 
 [[licenses.clarify]]

@@ -1,4 +1,38 @@
 
 # cargo-vet audits file
 
-[audits]
+[[audits.unic-char-property]]
+who = "Independent Gate Judge (WP-9)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe blocks, pure Unicode character property helpers."
+
+[[audits.unic-char-range]]
+who = "Independent Gate Judge (WP-9)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: unsafe limited to surrogate-skipping char::from_u32_unchecked with explicit bounds checks and ExactSizeIterator-backed TrustedLen."
+
+[[audits.unic-common]]
+who = "Independent Gate Judge (WP-9)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe blocks, pure version/common helpers."
+
+[[audits.unic-ucd-ident]]
+who = "Independent Gate Judge (WP-9)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe blocks, Unicode UAX #31 identifier property tables."
+
+[[audits.unic-ucd-version]]
+who = "Independent Gate Judge (WP-9)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Audited MIT/Apache-2.0 crate in Cargo registry cache: zero unsafe blocks, Unicode version enum."
+
+[[audits.urlpattern]]
+who = "Independent Gate Judge (WP-9)"
+criteria = "safe-to-deploy"
+version = "0.3.0"
+notes = "Audited MIT crate (denoland/rust-urlpattern) in Cargo registry cache: zero unsafe blocks, pure Rust W3C URLPattern implementation."

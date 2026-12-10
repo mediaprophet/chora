@@ -61,3 +61,9 @@ dictionary EventInit {
   boolean cancelable = false;
   boolean composed = false;
 };
+
+[Exposed=*]
+interface AbortSignal : EventTarget {
+  readonly attribute boolean aborted;
+  attribute any onabort;
+};

@@ -1,0 +1,28 @@
+[package]
+name = "js-v8-host"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room V8 Isolate/CppHeap host, Browser ScriptHost & GcControl, event loop, IPC capability router, and Test262 runner"
+
+[dependencies]
+bitflags = { version = "2.9", features = ["serde"] }
+browser-abi = { path = "../browser-abi" }
+dom-core = { path = "../dom-core" }
+dom-v8-bindings = { path = "../dom-v8-bindings" }
+host-capabilities = { path = "../host-capabilities" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+url = "2.5"
+v8 = "158.1.0"
+
+[dev-dependencies]
+host-keystore = { path = "../host-keystore" }
+ipc-broker = { path = "../ipc-broker" }
+net-http3 = { path = "../net-http3" }
+storage-redb = { path = "../storage-redb" }
+tempfile = "3"
+web-security-policy = { path = "../web-security-policy" }

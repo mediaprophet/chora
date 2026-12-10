@@ -26,6 +26,8 @@ members = [
     "crates/media-demux",
     "crates/media-utility",
     "crates/webaudio",
+    "crates/dom-v8-bindings",
+    "crates/js-v8-host",
 ]
 resolver = "2"
 

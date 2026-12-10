@@ -10,10 +10,11 @@ use browser_abi::gc::{GcObject, GcSlotKind, GcTraced, GcVisitor, GcWrapperTag};
 mod generated_bindings;
 
 use generated_bindings::{
-    EVENT_TARGET_GC_TAG, EventState, EventTargetState, HOST_MESSAGING_GC_TAG, HostMessagingState,
-    NAVIGATOR_GC_TAG, NavigatorState, WrapperLifecycleCounters, install_event_target_template,
-    install_event_template, install_host_messaging_template, install_navigator_template,
-    link_event_target, link_navigator_host, with_event_state_mut,
+    AbortSignalState, EVENT_TARGET_GC_TAG, EventState, EventTargetState, HOST_MESSAGING_GC_TAG,
+    HostMessagingState, NAVIGATOR_GC_TAG, NavigatorState, WrapperLifecycleCounters,
+    install_abort_signal_template, install_event_target_template, install_event_template,
+    install_host_messaging_template, install_navigator_template, link_event_target,
+    link_navigator_host, with_event_state_mut, wrap_new_abort_signal_with_template,
     wrap_new_event_target_with_template, wrap_new_event_with_template,
     wrap_new_host_messaging_with_template, wrap_new_navigator_with_template,
 };
@@ -107,6 +108,29 @@ fn attach_active_event_and_target(
     let ev_key = v8::String::new(inner_scope, "activeEvent").unwrap();
     global
         .set(inner_scope, ev_key.into(), ev_obj.into())
+        .unwrap();
+}
+
+#[inline(never)]
+fn attach_abort_signal(
+    scope: &mut v8::ContextScope<v8::HandleScope>,
+    signal_tmpl: v8::Local<v8::FunctionTemplate>,
+    signal_counters: WrapperLifecycleCounters,
+) {
+    v8::scope!(inner_scope, scope);
+    let signal_obj = wrap_new_abort_signal_with_template(
+        inner_scope,
+        signal_tmpl,
+        AbortSignalState {
+            aborted: true,
+            ..Default::default()
+        },
+        Some(signal_counters),
+    );
+    let global = inner_scope.get_current_context().global(inner_scope);
+    let key = v8::String::new(inner_scope, "signal").unwrap();
+    global
+        .set(inner_scope, key.into(), signal_obj.into())
         .unwrap();
 }
 
@@ -314,5 +338,62 @@ fn event_target_and_event_dom_wrappers_compile_and_sweep() {
         scope.request_garbage_collection_for_testing(v8::GarbageCollectionType::Full);
         assert_eq!(event_counters.drop_calls.load(Ordering::SeqCst), 1);
         assert_eq!(et_counters.drop_calls.load(Ordering::SeqCst), 1);
+    }
+}
+
+#[test]
+fn writable_v8_traced_ref_attribute_sets_gets_and_traces() {
+    let _guard = acquire_v8();
+
+    let isolate = &mut v8::Isolate::new(v8::CreateParams::default());
+    let signal_counters = WrapperLifecycleCounters::default();
+
+    {
+        v8::scope!(handle_scope, isolate);
+        let context = v8::Context::new(handle_scope, Default::default());
+        let scope = &mut v8::ContextScope::new(handle_scope, context);
+        let global = context.global(scope);
+
+        let signal_tmpl = install_abort_signal_template(scope);
+        let signal_ctor = signal_tmpl.get_function(scope).unwrap();
+        let signal_name = v8::String::new(scope, "AbortSignal").unwrap();
+        global
+            .set(scope, signal_name.into(), signal_ctor.into())
+            .unwrap();
+
+        attach_abort_signal(scope, signal_tmpl, signal_counters.clone());
+
+        eval_script(
+            scope,
+            r#"
+            if (globalThis.signal.aborted !== true) {
+                throw new Error('AbortSignal.aborted getter mismatch');
+            }
+            if (globalThis.signal.onabort !== null) {
+                throw new Error('AbortSignal.onabort should initially be null');
+            }
+            globalThis.signal.onabort = { fired: true, tag: 42 };
+            if (!globalThis.signal.onabort || globalThis.signal.onabort.fired !== true || globalThis.signal.onabort.tag !== 42) {
+                throw new Error('AbortSignal.onabort setter/getter roundtrip failed');
+            }
+            "#,
+        );
+
+        scope.request_garbage_collection_for_testing(v8::GarbageCollectionType::Full);
+        assert!(signal_counters.trace_calls.load(Ordering::SeqCst) > 0);
+        assert_eq!(signal_counters.drop_calls.load(Ordering::SeqCst), 0);
+
+        eval_script(
+            scope,
+            r#"
+            if (!globalThis.signal.onabort || globalThis.signal.onabort.tag !== 42) {
+                throw new Error('AbortSignal.onabort was not kept alive across GC');
+            }
+            globalThis.signal = undefined;
+            "#,
+        );
+
+        scope.request_garbage_collection_for_testing(v8::GarbageCollectionType::Full);
+        assert_eq!(signal_counters.drop_calls.load(Ordering::SeqCst), 1);
     }
 }

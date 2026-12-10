@@ -1,0 +1,39 @@
+[package]
+name = "dom-v8-bindings"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92.0"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+description = "Clean-room v8::cppgc DOM, Web APIs, Canvas2D, Etalon WebGPU, WebCrypto, Storage, and Fetch/WebSocket bindings"
+
+[build-dependencies]
+webidl-codegen = { path = "../webidl-codegen" }
+
+[dependencies]
+bitflags = { version = "2.9", features = ["serde"] }
+browser-abi = { path = "../browser-abi" }
+css-cascade = { path = "../css-cascade" }
+css-layout-bridge = { path = "../css-layout-bridge" }
+css-selectors = { path = "../css-selectors" }
+dom-core = { path = "../dom-core" }
+encoding_rs = "0.8.44"
+etalon-core-remote-types = { path = "C:/github/etalon/etalon-core-remote-types" }
+host-capabilities = { path = "../host-capabilities" }
+layout-fc = { path = "../layout-fc" }
+mime = "0.3.18"
+render-vello-etalon = { path = "../render-vello-etalon" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+url = "2.5"
+urlpattern = "0.3.0"
+v8 = "158.1.0"
+
+[dev-dependencies]
+host-keystore = { path = "../host-keystore" }
+ipc-broker = { path = "../ipc-broker" }
+net-http3 = { path = "../net-http3" }
+storage-redb = { path = "../storage-redb" }
+tempfile = "3"
+web-security-policy = { path = "../web-security-policy" }

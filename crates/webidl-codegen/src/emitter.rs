@@ -470,7 +470,12 @@ fn emit_installer_and_callbacks(
     )
     .unwrap();
     writeln!(out, "    tmpl.set_class_name(class_name);").unwrap();
-    writeln!(out, "    let proto = tmpl.prototype_template(scope);").unwrap();
+    let needs_proto = !iface.consts.is_empty()
+        || unique_ops.iter().any(|op| !op.is_static)
+        || !unique_attrs.is_empty();
+    if needs_proto {
+        writeln!(out, "    let proto = tmpl.prototype_template(scope);").unwrap();
+    }
 
     for c in &iface.consts {
         emit_const_install(out, c);
@@ -910,7 +915,12 @@ fn emit_attribute_callbacks(
             RustFieldStorage::V8TracedRef => {
                 writeln!(
                     out,
-                    "        wrapper.inner.with(scope, |scope, state| state.{field_name}.reset(scope, Some(value)));"
+                    "        let new_ref = v8::TracedReference::new(scope, value);"
+                )
+                .unwrap();
+                writeln!(
+                    out,
+                    "        wrapper.inner.get_mut(scope).{field_name} = new_ref;"
                 )
                 .unwrap();
             }
@@ -1039,7 +1049,7 @@ fn emit_plain_setter_assign(out: &mut String, ty: &IdlTypeIr, target: &str) {
             writeln!(out, "        {target} = next_val;").unwrap();
         }
         _ => {
-            writeln!(out, "        let _ = value;").unwrap();
+            writeln!(out, "        let _ = (wrapper, value);").unwrap();
         }
     }
 }

@@ -130,4 +130,32 @@ mod tests {
         assert!(code.contains("matrix_static_op_is_identity_callback"));
         assert!(code.contains("matrix_set_determinant_callback"));
     }
+
+    #[test]
+    fn omits_unused_proto_for_empty_interfaces_and_consumes_wrapper_in_fallback_setters() {
+        let ir = parse_webidl(
+            r#"
+            interface EmptyMarker {};
+            interface NodeLike {
+                attribute DOMString? nodeValue;
+            };
+            "#,
+        )
+        .unwrap();
+
+        let code = generate_rust_module(&ir, &CodegenConfig::default()).unwrap();
+        let empty_fn_start = code
+            .find("pub fn install_empty_marker_template")
+            .expect("empty installer emitted");
+        let empty_fn_end = code[empty_fn_start..].find("\n}\n").unwrap() + empty_fn_start;
+        let empty_fn = &code[empty_fn_start..empty_fn_end];
+        assert!(
+            !empty_fn.contains("let proto ="),
+            "empty interface should not emit unused `proto` binding:\n{empty_fn}"
+        );
+        assert!(
+            code.contains("let _ = (wrapper, value);"),
+            "fallback attribute setter should consume `wrapper` and `value`"
+        );
+    }
 }
