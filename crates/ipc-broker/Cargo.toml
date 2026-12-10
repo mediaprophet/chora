@@ -8,7 +8,7 @@ publish = false
 description = "Trusted parent-worker IPC broker uniting ipc-channel, CHOR v1 framing, FrameMailbox, and HostMessaging"
 
 [dependencies]
-aether-chora-bridge-protocol = { path = "../../../../Aether/packages/chora-bridge-protocol" }
+aether-chora-bridge-protocol = { path = "../../../Aether/packages/chora-bridge-protocol" }
 browser-abi = { path = "../browser-abi" }
 host-capabilities = { path = "../host-capabilities" }
 ipc-channel = "0.23.2"

@@ -8,7 +8,7 @@ publish.workspace = true
 description = "Isolated out-of-process legacy compatibility tab helper over CHOR v1 and os-sandbox"
 
 [dependencies]
-aether-chora-bridge-protocol = { path = "../../../../Aether/packages/chora-bridge-protocol" }
+aether-chora-bridge-protocol = { path = "../../../Aether/packages/chora-bridge-protocol" }
 browser-abi = { path = "../browser-abi" }
 ipc-broker = { path = "../ipc-broker" }
 os-sandbox = { path = "../os-sandbox" }

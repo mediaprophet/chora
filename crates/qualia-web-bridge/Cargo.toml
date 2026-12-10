@@ -16,7 +16,7 @@ host-capabilities = { path = "../host-capabilities" }
 host-keystore = { path = "../host-keystore" }
 net-http3 = { path = "../net-http3" }
 protocol-router = { path = "../protocol-router" }
-qualia-app-contract = { path = "../../../../qualiaDB/crates/qualia-app-contract" }
+qualia-app-contract = { path = "../../../qualiaDB/crates/qualia-app-contract" }
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.11.3"
@@ -24,6 +24,6 @@ storage-redb = { path = "../storage-redb" }
 subtle = "2.6.1"
 thiserror.workspace = true
 url = "2.5.9"
-vibescript-abi = { path = "../../../../qualiaDB/crates/vibescript-abi" }
+vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
 work-graph = { path = "C:/github/qualiaDB/crates/work-graph" }
 zeroize = { version = "1.9.2", features = ["derive"] }

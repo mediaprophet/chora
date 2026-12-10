@@ -21,12 +21,12 @@ js-v8-host = { path = "../js-v8-host" }
 layout-fc = { path = "../layout-fc" }
 naga = { path = "C:/github/etalon/naga", features = ["wgsl-in"] }
 net-http3 = { path = "../net-http3" }
-qualia-app-contract = { path = "../../../../qualiaDB/crates/qualia-app-contract" }
+qualia-app-contract = { path = "../../../qualiaDB/crates/qualia-app-contract" }
 render-vello-etalon = { path = "../render-vello-etalon" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 storage-redb = { path = "../storage-redb" }
 thiserror = { workspace = true }
 url = "2.5.9"
-vibescript-abi = { path = "../../../../qualiaDB/crates/vibescript-abi" }
+vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
 web-security-policy = { path = "../web-security-policy" }
