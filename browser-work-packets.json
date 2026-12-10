@@ -71,7 +71,7 @@
       "prompt_budget_range": [100, 140],
       "gross_token_budget_range": [170000000, 238000000],
       "exit_gate": "C:/github/chora unmounted for Room 2; W3C spec submodules pinned; RUSTY_V8_MIRROR pinned; deny.toml + cargo-vet fail-closed; webidl-codegen emits compiling v8::cppgc stubs",
-      "status": "ready"
+      "status": "done"
     },
     {
       "wave_id": "Wave-1",
@@ -81,7 +81,7 @@
       "prompt_budget_range": [780, 960],
       "gross_token_budget_range": [1307000000, 1647000000],
       "exit_gate": "Zero MPL-2.0 across both Aether and Browser; WPT CSS syntax/selectors/cascade baseline green; zero-copy Etalon surfaces live",
-      "status": "blocked"
+      "status": "ready"
     },
     {
       "wave_id": "Wave-2",
@@ -154,8 +154,8 @@
         "cargo test -p browser-abi -p webidl-codegen"
       ],
       "exit_gate": "browser-abi frozen (Oilpan cppgc, root layout-fc, zero-copy GPU handles); webidl-codegen emits compiling v8::cppgc stubs; RUSTY_V8_MIRROR pinned",
-      "status": "blocked",
-      "receipt_ref": null
+      "status": "done",
+      "receipt_ref": "receipts/WP-0B-a3c4563.json"
     },
     {
       "id": "WP-1",
@@ -174,7 +174,7 @@
         "cargo test -p css-syntax"
       ],
       "exit_gate": "WPT css/css-syntax baseline green; zero panics across 1M cargo-fuzz inputs; #![forbid(unsafe_code)]",
-      "status": "blocked",
+      "status": "ready",
       "receipt_ref": null
     },
     {
