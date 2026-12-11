@@ -1,4 +1,4 @@
-//! WGSL shader synthesis, `etalon-wgsl-forge` lowering, and Naga struct layout verification
+//! WGSL shader synthesis, `etalon-wgsl-forge` lowering, and Prism struct layout verification
 //! for every W3C WebNN operator family.
 
 pub mod codec;
@@ -256,13 +256,13 @@ mod tests {
     use etalon_wgsl_forge::{validate_wgsl, verify_wgsl_struct_layout};
 
     #[test]
-    fn all_22_webnn_wgsl_kernels_pass_naga_validation() {
+    fn all_22_webnn_wgsl_kernels_pass_prism_validation() {
         for kind in WebNnKernelKind::ALL {
             let wgsl = kind.emit_wgsl(DEFAULT_WORKGROUP_SIZE);
             let report = validate_wgsl(&wgsl).unwrap_or_else(|e| {
-                panic!("Naga validation failed for {kind:?}: {e}");
+                panic!("Prism validation failed for {kind:?}: {e}");
             });
-            assert!(report.naga_validated);
+            assert!(report.prism_validated);
             assert_eq!(
                 report.entry_points,
                 vec![kind.entry_point().to_string()],
@@ -281,8 +281,8 @@ mod tests {
             let src = emit_forge_fast_kernel(&op, DEFAULT_WORKGROUP_SIZE)
                 .expect("forge fast emit")
                 .expect("some wgsl");
-            let report = validate_wgsl(&src).expect("Naga validate forge fast");
-            assert!(report.naga_validated);
+            let report = validate_wgsl(&src).expect("Prism validate forge fast");
+            assert!(report.prism_validated);
         }
 
         let gemv_src =
@@ -290,7 +290,7 @@ mod tests {
         assert!(
             validate_wgsl(&gemv_src)
                 .expect("validate gemv")
-                .naga_validated
+                .prism_validated
         );
 
         let gemm_src =
@@ -298,7 +298,7 @@ mod tests {
         assert!(
             validate_wgsl(&gemm_src)
                 .expect("validate gemm")
-                .naga_validated
+                .prism_validated
         );
 
         let coop_src = emit_forge_matmul_wgsl(16, 64, 64, true, DEFAULT_WORKGROUP_SIZE)
@@ -307,7 +307,7 @@ mod tests {
     }
 
     #[test]
-    fn all_uniform_struct_layouts_match_naga_layouter() {
+    fn all_uniform_struct_layouts_match_prism_layouter() {
         macro_rules! check_struct {
             ($kind:expr, $ty:ty, $name:expr, [$($f:ident),*]) => {{
                 let wgsl = $kind.emit_wgsl(DEFAULT_WORKGROUP_SIZE);

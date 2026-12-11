@@ -130,7 +130,7 @@ pub struct CachedPipeline {
     pub bind_group_layout: BindGroupLayout,
     pub source_hash: [u8; 32],
     pub entry_point: String,
-    pub naga_binding_count: usize,
+    pub prism_binding_count: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -340,7 +340,7 @@ impl EtalonWebNnDevice {
         })
     }
 
-    /// Creates a headless `Backends::NOOP` `EtalonWebNnDevice` for CI lifecycle & Naga validation.
+    /// Creates a headless `Backends::NOOP` `EtalonWebNnDevice` for CI lifecycle & Prism validation.
     pub fn new_noop() -> Self {
         let instance = Instance::new(InstanceDescriptor {
             backends: Backends::NOOP,
@@ -867,7 +867,7 @@ impl EtalonWebNnDevice {
         ))
     }
 
-    /// Validates `wgsl` via Naga (`etalon_wgsl_forge::validate_wgsl`) and returns a cached
+    /// Validates `wgsl` via Prism (`etalon_wgsl_forge::validate_wgsl`) and returns a cached
     /// `etalon::ComputePipeline` keyed by the `blake3` hash of `wgsl` + entry point + layout.
     pub fn get_or_compile_pipeline(
         &self,
@@ -906,12 +906,12 @@ impl EtalonWebNnDevice {
 
         let report = etalon_wgsl_forge::validate_wgsl(wgsl).map_err(|err| {
             BackendError::Compile(format!(
-                "Naga WGSL validation failed for {entry_point}: {err}"
+                "Prism WGSL validation failed for {entry_point}: {err}"
             ))
         })?;
-        if !report.naga_validated {
+        if !report.prism_validated {
             return Err(BackendError::Compile(
-                "etalon-wgsl-forge naga-validate feature is disabled".to_string(),
+                "etalon-wgsl-forge prism-validate feature is disabled".to_string(),
             ));
         }
 
@@ -948,7 +948,7 @@ impl EtalonWebNnDevice {
             bind_group_layout,
             source_hash: hash,
             entry_point: entry_point.to_string(),
-            naga_binding_count: report.binding_count,
+            prism_binding_count: report.binding_count,
         });
 
         let mut st = self.state.lock().expect("device state lock poisoned");

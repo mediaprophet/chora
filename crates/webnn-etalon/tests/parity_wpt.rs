@@ -1,4 +1,4 @@
-//! Full WPT `webnn/conformance_tests` Naga WGSL certification, `.p64` zero-copy E2E,
+//! Full WPT `webnn/conformance_tests` Prism WGSL certification, `.p64` zero-copy E2E,
 //! fused vs unfused lowering, and `webnn-etalon` vs `webnn-cpu` `atol`+`rtol` + WPT ULP parity suite.
 
 use std::path::PathBuf;
@@ -29,7 +29,7 @@ fn workspace_root() -> PathBuf {
 }
 
 #[test]
-fn wpt_conformance_all_128_files_naga_certified_and_cpu_gpu_parity() {
+fn wpt_conformance_all_128_files_prism_certified_and_cpu_gpu_parity() {
     let conf_dir = workspace_root().join("suites/wpt/webnn/conformance_tests");
     let files = parse_all_conformance_dir(&conf_dir).expect("parse all WPT conformance files");
     assert_eq!(files.len(), 125, "expected 125 WPT conformance JS suites");
@@ -164,7 +164,7 @@ fn wpt_conformance_all_128_files_naga_certified_and_cpu_gpu_parity() {
 
     assert!(
         build_failures.is_empty(),
-        "WPT build/Naga failures ({}):\n{}",
+        "WPT build/Prism failures ({}):\n{}",
         build_failures.len(),
         build_failures
             .iter()
@@ -190,7 +190,7 @@ fn wpt_conformance_all_128_files_naga_certified_and_cpu_gpu_parity() {
     );
     assert!(
         compiled_graphs > 1000,
-        "expected >1000 WPT graphs Naga-certified, got {compiled_graphs} (skipped={skipped_unsupported})"
+        "expected >1000 WPT graphs Prism-certified, got {compiled_graphs} (skipped={skipped_unsupported})"
     );
     assert_eq!(cpu_passed, compiled_graphs);
     if hw_gpu {
@@ -297,7 +297,7 @@ fn p64_v4_zero_copy_vault_compiles_and_matches_cpu_on_etalon() {
 }
 
 #[test]
-fn fused_and_unfused_graphs_both_naga_certify_and_match_cpu() {
+fn fused_and_unfused_graphs_both_prism_certify_and_match_cpu() {
     let cpu_backend = Arc::new(CpuWebNnBackend::new());
     let gpu_backend = Arc::new(EtalonWebNnBackend::new_gpu_or_noop(
         MlPowerPreference::Default,

@@ -45,7 +45,7 @@ impl EtalonWebNnBackend {
         })
     }
 
-    /// Creates a headless `Backends::NOOP` backend for CI lifecycle & Naga WGSL validation.
+    /// Creates a headless `Backends::NOOP` backend for CI lifecycle & Prism WGSL validation.
     pub fn new_noop() -> Self {
         Self {
             device: Arc::new(EtalonWebNnDevice::new_noop()),

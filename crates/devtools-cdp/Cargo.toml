@@ -19,7 +19,7 @@ gpu-command-profiler = { path = "C:/github/hypermedia-production/crates/gpu-comm
 host-capabilities = { path = "../host-capabilities" }
 js-v8-host = { path = "../js-v8-host" }
 layout-fc = { path = "../layout-fc" }
-naga = { path = "C:/github/etalon/naga", features = ["wgsl-in"] }
+prism = { path = "C:/github/etalon/prism", features = ["wgsl-in"] }
 net-http3 = { path = "../net-http3" }
 qualia-app-contract = { path = "../../../qualiaDB/crates/qualia-app-contract" }
 render-vello-etalon = { path = "../render-vello-etalon" }

@@ -20,7 +20,7 @@ ETALON_REV = "8e8ab6c8349bcc6ab1d81138f2c9f2a0c90f0952"
 HYPERMEDIA_REV = "af57e82120b30b47fca238edb21a839d2cdb4278"
 ETALON_URL = "https://github.com/mediaprophet/etalon.git"
 HYPERMEDIA_URL = "https://github.com/mediaprophet/hypermedia-production.git"
-REQUIRED = {"etalon", "etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "naga", "naga-types", "vector-compute-renderer", "vector-compute-shaders"}
+REQUIRED = {"etalon", "etalon-core", "etalon-core-remote", "etalon-core-remote-types", "etalon-types", "etalon-hal", "prism", "prism-types", "vector-compute-renderer", "vector-compute-shaders"}
 OVERLAYS = {"vector-compute-renderer": "0.11.0", "vector-compute-shaders": "0.11.0", "gpu-command-profiler": "0.28.0"}
 
 
@@ -132,7 +132,7 @@ def violations(packages, overlays=None, require_all=True):
             ):
                 continue
             errors.append(f"legacy GPU package {name} {package['version']}: {source or 'path source'}")
-        elif name.startswith("etalon") or name in {"naga", "naga-types"}:
+        elif name.startswith("etalon") or name in {"prism", "prism-types"}:
             if package["version"] != "0.0.2" or not pinned_source(source, ETALON_URL, ETALON_REV):
                 errors.append(f"unreviewed Etalon/shader source {name}: {source or 'path source'}")
         elif name in {"vello", "vello_shaders"}:

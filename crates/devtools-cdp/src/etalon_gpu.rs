@@ -3,7 +3,7 @@
 //! Integrates `gpu-command-profiler` (`etalon_profiler::GpuProfiler` +
 //! `chrometrace::write_chrometrace`), `render-vello-etalon` (`ContentIdentityHub`,
 //! `DeviceReadyState`, `GpuMemoryBudget`), `etalon` (`Device::noop` / adapter),
-//! and `naga` WGSL parser/validator.
+//! and `prism` WGSL parser/validator.
 
 use std::path::Path;
 
@@ -18,7 +18,7 @@ use crate::ports::{
 };
 use crate::protocol::{CdpEvent, CdpHandlerResult, CdpHostBackend, CdpRpcError, CdpSessionState};
 
-/// Parsed & validated WGSL entry point summary from `naga`.
+/// Parsed & validated WGSL entry point summary from `prism`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WgslEntryPointInfo {
     pub name: String,
@@ -35,7 +35,7 @@ pub struct WgslResourceBindingInfo {
     pub address_space: String,
 }
 
-/// Full `naga` WGSL reflection and validation report for `Etalon.inspectWgslShader`.
+/// Full `prism` WGSL reflection and validation report for `Etalon.inspectWgslShader`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WgslInspectionReport {
     pub label: String,
@@ -164,9 +164,9 @@ pub fn handle_etalon_method(
     }
 }
 
-/// Parses and validates a WGSL shader via `naga` and extracts entry points & bindings.
+/// Parses and validates a WGSL shader via `prism` and extracts entry points & bindings.
 pub fn inspect_wgsl_source(label: &str, source: &str) -> WgslInspectionReport {
-    let module = match naga::front::wgsl::parse_str(source) {
+    let module = match prism::front::wgsl::parse_str(source) {
         Ok(m) => m,
         Err(err) => {
             return WgslInspectionReport {
@@ -182,9 +182,9 @@ pub fn inspect_wgsl_source(label: &str, source: &str) -> WgslInspectionReport {
         }
     };
 
-    let mut validator = naga::valid::Validator::new(
-        naga::valid::ValidationFlags::all(),
-        naga::valid::Capabilities::all(),
+    let mut validator = prism::valid::Validator::new(
+        prism::valid::ValidationFlags::all(),
+        prism::valid::Capabilities::all(),
     );
     let validation_err = validator
         .validate(&module)
@@ -447,7 +447,7 @@ mod tests {
     use browser_abi::ipc::CallerContext;
 
     #[test]
-    fn etalon_noop_profiler_wgsl_naga_and_95_99_vram_thresholds() {
+    fn etalon_noop_profiler_wgsl_prism_and_95_99_vram_thresholds() {
         let mut adapter = LiveEtalonGpuDebugAdapter::new_noop(1000).unwrap();
         let valid_wgsl = r#"
 @group(0) @binding(0) var<uniform> params: vec4<f32>;
@@ -508,7 +508,7 @@ fn main_cs(@builtin(global_invocation_id) gid: vec3<u32>) {
         let trace_parsed: serde_json::Value = serde_json::from_str(trace_str).unwrap();
         assert!(!trace_parsed["traceEvents"].as_array().unwrap().is_empty());
 
-        // Naga WGSL inspection: valid vs invalid shader.
+        // Prism WGSL inspection: valid vs invalid shader.
         let ok_shader = handle_etalon_method(
             "inspectWgslShader",
             serde_json::json!({ "label": "good.wgsl", "source": valid_wgsl }),
@@ -519,7 +519,7 @@ fn main_cs(@builtin(global_invocation_id) gid: vec3<u32>) {
         .unwrap();
         assert_eq!(
             ok_shader["valid"], true,
-            "naga error: {:?}",
+            "prism error: {:?}",
             ok_shader["error"]
         );
         assert_eq!(ok_shader["entry_points"][0]["name"], "main_cs");

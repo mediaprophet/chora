@@ -95,7 +95,7 @@
       "js-v8-host",
       "etalon",
       "etalon-types",
-      "naga",
+      "prism",
       "gpu-command-profiler:0.28.0",
       "qualia-app-contract:0.0.41",
       "vibescript-abi:0.0.41",

@@ -22,11 +22,11 @@ In `C:\github\chora`, `deny.toml` permitted `MPL-2.0`, `OpenSSL` (via `about.tom
 | **LGPL / GPL Media & WebView** | `gstreamer*`, `webkit2gtk`, `ffmpeg*` | Omit `media-gstreamer`; isolate optional OS WebView into standalone opt-in `compat-tab-helper` (`WP-12`) |
 | **MPL-2.0 JS Engine** | `mozjs`, `mozjs_sys`, `servo-script-bindings` (SpiderMonkey coupling) | `v8` (BSD-3-Clause, `v8::cppgc`) + `webidl-codegen` (`weedle2`, MIT) (`WP-0B`, `WP-9`) |
 | **Legacy OpenSSL-Clause Crypto** | `ring` | `aws-lc-rs` + RustCrypto + `qualia-core-db/crypto` (`default-features = false` on `rustls`, `quinn`, `webrtc`) (`WP-7`, `WP-8`) |
-| **Unreviewed / Upstream GPU Collisions** | `wgpu`, `wgpu-core`, `wgpu-types`, `wgpu-hal`, `deno_webgpu`, `vello` (crates.io upstream), `vello_shaders` | Pinned `etalon*` + `naga*` + reviewed `vector-compute-renderer`/`vector-compute-shaders` overlay (`WP-5`) |
+| **Unreviewed / Upstream GPU Collisions** | `wgpu`, `wgpu-core`, `wgpu-types`, `wgpu-hal`, `deno_webgpu`, `vello` (crates.io upstream), `vello_shaders` | Pinned `etalon*` + `prism*` + reviewed `vector-compute-renderer`/`vector-compute-shaders` overlay (`WP-5`) |
 | **Duplicate / Legacy Numerics** | `num` | `num-traits` |
 
 ### 1.3 GPU Source Inventory Gate (Derived from `support/etalon/check_gpu_sources.py`)
-1. Every resolved GPU/shader crate (`etalon`, `etalon-core`, `etalon-core-remote`, `etalon-core-remote-types`, `etalon-types`, `etalon-hal`, `naga`, `naga-types`) MUST resolve to a single exact pinned Git URL and commit SHA (never unpinned branch or upstream `wgpu`/`vello`).
+1. Every resolved GPU/shader crate (`etalon`, `etalon-core`, `etalon-core-remote`, `etalon-core-remote-types`, `etalon-types`, `etalon-hal`, `prism`, `prism-types`) MUST resolve to a single exact pinned Git URL and commit SHA (never unpinned branch or upstream `wgpu`/`vello`).
 2. Local compatibility overlays (if used) MUST maintain a cryptographic SHA-256 manifest (`SOURCE.json`), preserve upstream `LICENSE-APACHE`/`LICENSE-MIT`, reject symlinks/junctions/path traversal, and be verified against full `cargo metadata` (not `--no-deps`).
 3. Source identity verification is necessary but NOT sufficient: runtime, feature/target, and GPU test qualification remain mandatory.
 

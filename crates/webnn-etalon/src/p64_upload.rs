@@ -263,8 +263,8 @@ mod tests {
             P64GgmlDType::Q4K,
         ] {
             let (entry, wgsl) = emit_p64_dequant_wgsl(dtype).expect("emit p64 dequant wgsl");
-            let report = validate_wgsl(&wgsl).expect("Naga validate p64 dequant");
-            assert!(report.naga_validated);
+            let report = validate_wgsl(&wgsl).expect("Prism validate p64 dequant");
+            assert!(report.prism_validated);
             assert_eq!(report.entry_points, vec![entry.to_string()]);
 
             verify_wgsl_struct_layout(

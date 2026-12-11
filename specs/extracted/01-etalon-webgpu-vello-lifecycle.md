@@ -165,4 +165,4 @@ Per the W3C WebGPU spec, when `requestDevice()` fails for environmental reasons 
 ## 8. GPU Dependency Pinning Invariant
 
 - Upstream `wgpu*` (other than the pinned Etalon `wgpu` compatibility shim if present), `vello`, `vello_shaders`, and `deno_webgpu` are forbidden.
-- All GPU/shader crates (`etalon`, `etalon-core`, `etalon-core-remote`, `etalon-core-remote-types`, `etalon-types`, `etalon-hal`, `naga`, `naga-types`) and vector-compute crates (`vector-compute-renderer`, `vector-compute-shaders`, `gpu-command-profiler`) MUST resolve strictly to reviewed pinned revisions/hashes.
+- All GPU/shader crates (`etalon`, `etalon-core`, `etalon-core-remote`, `etalon-core-remote-types`, `etalon-types`, `etalon-hal`, `prism`, `prism-types`) and vector-compute crates (`vector-compute-renderer`, `vector-compute-shaders`, `gpu-command-profiler`) MUST resolve strictly to reviewed pinned revisions/hashes.

@@ -678,7 +678,7 @@ fn multi_domain_cdp_etalon_webnn_qualia_and_live_v8_e2e() {
             .contains("Welcome")
     );
 
-    // 7. Etalon GPU Frame Inspector + Chrome Trace JSON + Naga WGSL reflection.
+    // 7. Etalon GPU Frame Inspector + Chrome Trace JSON + Prism WGSL reflection.
     let (cap_r, _) = call(
         &mut router,
         "Etalon.captureFrame",

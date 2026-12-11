@@ -1,6 +1,6 @@
 //! `MlGraphIr` compiler & executor for `EtalonWebNnDevice`:
 //! lowers every W3C WebNN operator (including fused ops and `.p64` constants)
-//! to Naga-validated WGSL compute pipelines cached by `blake3` source hash.
+//! to Prism-validated WGSL compute pipelines cached by `blake3` source hash.
 
 use std::sync::Arc;
 
@@ -64,7 +64,7 @@ pub struct EtalonCompiledGraph {
 }
 
 impl EtalonCompiledGraph {
-    /// Compiles and Naga-certifies all WGSL pipelines required by `graph`.
+    /// Compiles and Prism-certifies all WGSL pipelines required by `graph`.
     pub fn compile(
         device: Arc<EtalonWebNnDevice>,
         graph: &MlGraphIr,
