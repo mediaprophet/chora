@@ -11,9 +11,9 @@ description = "Clean-room pure-Rust deterministic SIMD WebNN CPU backend and zer
 webnn-core = { path = "../webnn-core" }
 browser-abi = { path = "../browser-abi" }
 host-capabilities = { path = "../host-capabilities" }
-etalon-inference-kernel = { path = "C:/github/etalon/crates/etalon-inference-kernel" }
-etalon-model = { path = "C:/github/etalon/crates/etalon-model", default-features = false, features = ["inference-model"] }
-etalon-model-io = { path = "C:/github/etalon/crates/etalon-model-io" }
+etalon-inference-kernel = { path = "../../../etalon/crates/etalon-inference-kernel" }
+etalon-model = { path = "../../../etalon/crates/etalon-model", default-features = false, features = ["inference-model"] }
+etalon-model-io = { path = "../../../etalon/crates/etalon-model-io" }
 faer = { version = "0.24.4", default-features = false, features = ["std"] }
 gemm = "0.19.0"
 half = { version = "2.7.1", default-features = false }

@@ -1179,7 +1179,30 @@ pub fn install(
         global.set(scope, k.into(), f.into());
     }
 
-    // 7. Attach getContext / toDataURL to HTMLCanvasElement if already registered, or install standalone helper.
+    // 7. Attach getContext / toDataURL to live Element.prototype as well as HTMLCanvasElement
+    // so DOM <canvas> nodes returned by document.getElementById / querySelector / createElement
+    // expose Canvas2D & WebGPU contexts even after Element was instantiated by core_dom.
+    if let Some(elem_tmpl) = reg.get(scope, "Element") {
+        let elem_proto = elem_tmpl.prototype_template(scope);
+        set_method(scope, elem_proto, "getContext", canvas_element_get_context);
+        set_method(scope, elem_proto, "toDataURL", canvas_element_to_data_url);
+    }
+    let elem_k = v8_str(scope, "Element");
+    let proto_k = v8_str(scope, "prototype");
+    if let Some(elem_ctor_v) = global.get(scope, elem_k.into())
+        && let Ok(elem_ctor) = v8::Local::<v8::Object>::try_from(elem_ctor_v)
+        && let Some(elem_proto_v) = elem_ctor.get(scope, proto_k.into())
+        && let Ok(elem_proto_obj) = v8::Local::<v8::Object>::try_from(elem_proto_v)
+    {
+        if let Some(gc_fn) = v8::Function::new(scope, canvas_element_get_context) {
+            let k = v8_str(scope, "getContext");
+            elem_proto_obj.set(scope, k.into(), gc_fn.into());
+        }
+        if let Some(tdu_fn) = v8::Function::new(scope, canvas_element_to_data_url) {
+            let k = v8_str(scope, "toDataURL");
+            elem_proto_obj.set(scope, k.into(), tdu_fn.into());
+        }
+    }
     if let Some(html_canvas_tmpl) = reg.get(scope, "HTMLCanvasElement") {
         let proto = html_canvas_tmpl.prototype_template(scope);
         set_method(scope, proto, "getContext", canvas_element_get_context);
@@ -1187,6 +1210,9 @@ pub fn install(
     } else {
         let ctor = v8::FunctionTemplate::new(scope, illegal_constructor_callback);
         ctor.set_class_name(v8_str(scope, "HTMLCanvasElement"));
+        if let Some(elem_tmpl) = reg.get(scope, "Element") {
+            ctor.inherit(elem_tmpl);
+        }
         let proto = ctor.prototype_template(scope);
         set_accessor_rw(
             scope,

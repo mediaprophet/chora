@@ -155,11 +155,15 @@ impl TextMeasurer for ParleyTextMeasurer {
         };
         builder.push_default(StyleProperty::TextWrapMode(wrap_mode));
 
-        let ws_collapse = match style.white_space {
-            WhiteSpaceMode::Normal | WhiteSpaceMode::Nowrap => WhiteSpaceCollapse::Collapse,
-            WhiteSpaceMode::PreLine => WhiteSpaceCollapse::PreserveBreaks,
-            WhiteSpaceMode::Pre | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
-            WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+        let ws_collapse = if normalized.chars().all(|c| c.is_whitespace()) {
+            WhiteSpaceCollapse::Preserve
+        } else {
+            match style.white_space {
+                WhiteSpaceMode::Normal | WhiteSpaceMode::Nowrap => WhiteSpaceCollapse::Collapse,
+                WhiteSpaceMode::PreLine => WhiteSpaceCollapse::PreserveBreaks,
+                WhiteSpaceMode::Pre | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
+                WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+            }
         };
         builder.push_default(StyleProperty::WhiteSpaceCollapse(ws_collapse));
 

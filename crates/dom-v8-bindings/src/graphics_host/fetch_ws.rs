@@ -1657,15 +1657,17 @@ fn build_request_record(
     init: Option<v8::Local<'_, v8::Object>>,
 ) -> Result<RequestRecord, &'static str> {
     let (_, _, doc_url, _) = current_host_context(scope);
-    let mut rec = if let Ok(in_obj) = v8::Local::<v8::Object>::try_from(input)
+    let existing_req = if let Ok(in_obj) = v8::Local::<v8::Object>::try_from(input)
         && in_obj.is_api_wrapper()
         && let Some(in_slot) = with_request_state(scope, in_obj, |s| s.gc_slot_id)
     {
-        let existing = {
-            let handle = GraphicsHostRegistryHandle::get_or_init(scope);
-            handle.0.borrow().fetch_ws.requests.get(&in_slot).cloned()
-        }
-        .ok_or("Invalid Request input")?;
+        let handle = GraphicsHostRegistryHandle::get_or_init(scope);
+        handle.0.borrow().fetch_ws.requests.get(&in_slot).cloned()
+    } else {
+        None
+    };
+
+    let mut rec = if let Some(existing) = existing_req {
         if existing.body_used {
             return Err("Cannot construct Request from Request with used body");
         }
@@ -1693,7 +1695,14 @@ fn build_request_record(
             ..existing
         }
     } else {
-        let raw_url = input.to_rust_string_lossy(scope);
+        let raw_url = if let Ok(in_obj) = v8::Local::<v8::Object>::try_from(input)
+            && let Some(href) = get_obj_prop_string(scope, in_obj, "href")
+            && !href.is_empty()
+        {
+            href
+        } else {
+            input.to_rust_string_lossy(scope)
+        };
         let resolved = doc_url
             .join(&raw_url)
             .map_err(|_| "Failed to parse URL in Request")?;

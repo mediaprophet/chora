@@ -217,11 +217,15 @@ impl ParleyShapeEngine {
         };
         builder.push_default(StyleProperty::TextWrapMode(wrap_mode));
 
-        let ws_collapse = match style.white_space {
-            WhiteSpaceMode::Normal | WhiteSpaceMode::Nowrap => WhiteSpaceCollapse::Collapse,
-            WhiteSpaceMode::PreLine => WhiteSpaceCollapse::PreserveBreaks,
-            WhiteSpaceMode::Pre | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
-            WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+        let ws_collapse = if normalized.chars().all(|c| c.is_whitespace()) {
+            WhiteSpaceCollapse::Preserve
+        } else {
+            match style.white_space {
+                WhiteSpaceMode::Normal | WhiteSpaceMode::Nowrap => WhiteSpaceCollapse::Collapse,
+                WhiteSpaceMode::PreLine => WhiteSpaceCollapse::PreserveBreaks,
+                WhiteSpaceMode::Pre | WhiteSpaceMode::PreWrap => WhiteSpaceCollapse::Preserve,
+                WhiteSpaceMode::BreakSpaces => WhiteSpaceCollapse::BreakSpaces,
+            }
         };
         builder.push_default(StyleProperty::WhiteSpaceCollapse(ws_collapse));
 
@@ -367,5 +371,29 @@ mod tests {
             assert_eq!(hr_glyphs.len(), 5);
             assert!(hr_glyphs.iter().all(|g| g.advance >= 0.0));
         }
+    }
+
+    #[test]
+    fn preserves_space_advance_for_word_separation() {
+        let mut engine = ParleyShapeEngine::new();
+        let style = TextLayoutStyle {
+            font_size_px: 16.0,
+            line_height_px: 20.0,
+            white_space: WhiteSpaceMode::Normal,
+            ..Default::default()
+        };
+        let space_w = engine.measure_advance(" ", &style);
+        assert!(
+            space_w > 1.0,
+            "standalone ASCII space must keep positive advance under WhiteSpaceMode::Normal, got {space_w}"
+        );
+        let word_w = engine.measure_advance("This", &style);
+        let two_words_w = engine.measure_advance("This domain", &style);
+        let domain_w = engine.measure_advance("domain", &style);
+        assert!(
+            two_words_w > word_w + domain_w + 0.5,
+            "expected word spacing in 'This domain': total={two_words_w}, sum={}",
+            word_w + domain_w
+        );
     }
 }

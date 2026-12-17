@@ -15,18 +15,18 @@ hybrid-gpu = ["dep:anyrender_vello_hybrid"]
 [dependencies]
 browser-abi = { path = "../browser-abi" }
 anyrender = "0.14.0"
-anyrender_vello = { package = "vector-gpu-render-adapter", path = "C:/github/hypermedia-production/crates/vector-gpu-render-adapter" }
-anyrender_vello_cpu = { package = "vector-cpu-render-adapter", path = "C:/github/hypermedia-production/crates/vector-cpu-render-adapter" }
-anyrender_vello_hybrid = { package = "vector-hybrid-render-adapter", path = "C:/github/hypermedia-production/crates/vector-hybrid-render-adapter", optional = true }
-vello = { package = "vector-compute-renderer", path = "C:/github/hypermedia-production/crates/vector-compute-renderer", default-features = false, features = ["etalon"] }
-etalon-context = { package = "gpu-device-context", path = "C:/github/hypermedia-production/crates/gpu-device-context" }
-raster-blend-operators = { path = "C:/github/hypermedia-production/crates/raster-blend-operators" }
-etalon = { path = "C:/github/etalon/etalon", default-features = false, features = ["std", "wgsl", "noop", "vulkan", "dx12", "metal", "gles"] }
-etalon-core = { path = "C:/github/etalon/etalon-core", default-features = false, features = ["std", "wgsl", "noop"] }
-etalon-core-remote = { path = "C:/github/etalon/etalon-core-remote" }
-etalon-core-remote-types = { path = "C:/github/etalon/etalon-core-remote-types" }
-etalon-types = { path = "C:/github/etalon/etalon-types", features = ["serde"] }
-etalon-hal = { path = "C:/github/etalon/etalon-hal" }
+anyrender_vello = { package = "vector-gpu-render-adapter", path = "../../../hypermedia-production/crates/vector-gpu-render-adapter" }
+anyrender_vello_cpu = { package = "vector-cpu-render-adapter", path = "../../../hypermedia-production/crates/vector-cpu-render-adapter" }
+anyrender_vello_hybrid = { package = "vector-hybrid-render-adapter", path = "../../../hypermedia-production/crates/vector-hybrid-render-adapter", optional = true }
+vello = { package = "vector-compute-renderer", path = "../../../hypermedia-production/crates/vector-compute-renderer", default-features = false, features = ["etalon"] }
+etalon-context = { package = "gpu-device-context", path = "../../../hypermedia-production/crates/gpu-device-context" }
+raster-blend-operators = { path = "../../../hypermedia-production/crates/raster-blend-operators" }
+etalon = { path = "../../../etalon/etalon", default-features = false, features = ["std", "wgsl", "noop", "vulkan", "dx12", "metal", "gles"] }
+etalon-core = { path = "../../../etalon/etalon-core", default-features = false, features = ["std", "wgsl", "noop"] }
+etalon-core-remote = { path = "../../../etalon/etalon-core-remote" }
+etalon-core-remote-types = { path = "../../../etalon/etalon-core-remote-types" }
+etalon-types = { path = "../../../etalon/etalon-types", features = ["serde"] }
+etalon-hal = { path = "../../../etalon/etalon-hal" }
 hashbrown = { version = "0.17", features = ["serde"] }
 kurbo = "0.13.1"
 peniko = "0.6.1"

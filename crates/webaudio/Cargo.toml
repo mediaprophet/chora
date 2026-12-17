@@ -14,7 +14,7 @@ cpal-output = ["dep:cpal"]
 [dependencies]
 browser-abi = { path = "../browser-abi" }
 qualia-audio = { path = "../../../qualiaDB/crates/qualia-audio", default-features = false, features = ["cpu-reference"] }
-etalon-signal = { path = "C:/github/etalon/crates/etalon-signal" }
+etalon-signal = { path = "../../../etalon/crates/etalon-signal" }
 cpal = { package = "cpal", path = "../../../hypermedia-production/crates/audio-device-cpal", optional = true }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0"

@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, Once};
 
 static V8_INIT_ONCE: Once = Once::new();
 static V8_PROCESS_LOCK: Mutex<()> = Mutex::new(());
+static V8_PLATFORM: std::sync::OnceLock<v8::SharedRef<v8::Platform>> = std::sync::OnceLock::new();
 
 /// Initializes the global V8 platform, `v8::cppgc`, and V8 runtime exactly once per process.
 ///
@@ -17,10 +18,20 @@ pub fn ensure_v8_initialized() {
     V8_INIT_ONCE.call_once(|| {
         v8::V8::set_flags_from_string("--no_freeze_flags_after_init --expose_gc");
         let platform = v8::new_default_platform(0, false).make_shared();
+        let _ = V8_PLATFORM.set(platform.clone());
         v8::V8::initialize_platform(platform.clone());
         v8::cppgc::initialize_process(platform);
         v8::V8::initialize();
     });
+}
+
+/// Pumps pending V8 foreground platform tasks (such as async WebAssembly compilation completions).
+pub fn pump_v8_platform(isolate: &mut v8::Isolate) -> bool {
+    if let Some(platform) = V8_PLATFORM.get() {
+        v8::Platform::pump_message_loop(platform, isolate, false)
+    } else {
+        false
+    }
 }
 
 /// Acquires a process-wide coordination lock after ensuring V8 is initialized.
@@ -244,6 +255,131 @@ pub fn module_resolve_relative_trampoline<'s>(
         );
         let mut source = v8::script_compiler::Source::new(code, Some(&origin));
         let compiled = v8::script_compiler::compile_module(scope, &mut source)?;
+        Some(v8::Local::extend_lifetime_unchecked::<
+            v8::Local<'s, v8::Module>,
+        >(compiled))
+    }
+}
+
+/// URL-backed ES module graph state stored on an `Isolate` for `<script type="module">` execution.
+#[derive(Default)]
+pub struct ModuleGraphSlot {
+    pub base_url: String,
+    pub sources: std::collections::BTreeMap<String, String>,
+    pub url_by_identity_hash: std::collections::BTreeMap<i32, String>,
+    pub compiled: std::collections::BTreeMap<String, v8::Global<v8::Module>>,
+}
+
+/// Resolves an ES module `specifier` against `referrer_url` using WHATWG URL joining.
+pub fn resolve_module_specifier(referrer_url: &str, specifier: &str) -> String {
+    if let Ok(base) = url::Url::parse(referrer_url)
+        && let Ok(joined) = base.join(specifier)
+    {
+        return joined.to_string();
+    }
+    specifier.to_string()
+}
+
+/// Installs the `import.meta` initializer callback on `isolate` so `import.meta.url`
+/// reflects the resolved module URL from [`ModuleGraphSlot`].
+pub fn register_import_meta_hook(isolate: &mut v8::Isolate) {
+    isolate.set_host_initialize_import_meta_object_callback(import_meta_init_trampoline);
+}
+
+#[allow(unsafe_code)]
+// SAFETY: V8 invokes `import_meta_init_trampoline` on the active isolate thread with valid
+// `context`, `module`, and `meta` handles.
+extern "C" fn import_meta_init_trampoline(
+    context: v8::Local<'_, v8::Context>,
+    module: v8::Local<'_, v8::Module>,
+    meta: v8::Local<'_, v8::Object>,
+) {
+    v8::callback_scope!(unsafe scope, context);
+    let hash = module.get_identity_hash().get();
+    let resolved_url = scope
+        .as_ref()
+        .get_slot::<ModuleGraphSlot>()
+        .and_then(|slot| {
+            slot.url_by_identity_hash
+                .get(&hash)
+                .cloned()
+                .or_else(|| (!slot.base_url.is_empty()).then(|| slot.base_url.clone()))
+        })
+        .unwrap_or_else(|| "about:blank".to_string());
+    if let (Some(k), Some(v)) = (
+        v8::String::new(scope, "url"),
+        v8::String::new(scope, &resolved_url),
+    ) {
+        let _ = meta.create_data_property(scope, k.into(), v.into());
+    }
+}
+
+/// Resolves static ES module imports against [`ModuleGraphSlot`] (with diamond/cycle deduplication).
+pub fn module_resolve_graph_trampoline<'s>(
+    context: v8::Local<'s, v8::Context>,
+    specifier: v8::Local<'s, v8::String>,
+    _import_attributes: v8::Local<'s, v8::FixedArray>,
+    referrer: v8::Local<'s, v8::Module>,
+) -> Option<v8::Local<'s, v8::Module>> {
+    #[allow(unsafe_code)]
+    // SAFETY: `context` is valid for `'s`, and `CallbackScope::new(context)` has
+    // `NEEDS_SCOPE == false`, so the returned `Module` belongs to the caller's `'s` HandleScope.
+    unsafe {
+        v8::callback_scope!(unsafe scope, context);
+        let spec_str = specifier.to_rust_string_lossy(scope);
+        let ref_hash = referrer.get_identity_hash().get();
+        let (resolved_url, existing, src_opt) = {
+            let slot = scope.as_ref().get_slot::<ModuleGraphSlot>()?;
+            let referrer_url = slot
+                .url_by_identity_hash
+                .get(&ref_hash)
+                .map(String::as_str)
+                .unwrap_or(slot.base_url.as_str());
+            let resolved = resolve_module_specifier(referrer_url, &spec_str);
+            if let Some(cached) = slot.compiled.get(&resolved).or_else(|| slot.compiled.get(&spec_str)) {
+                (resolved, Some(cached.clone()), None)
+            } else {
+                let src = slot
+                    .sources
+                    .get(&resolved)
+                    .or_else(|| slot.sources.get(&spec_str))
+                    .cloned();
+                (resolved, None, src)
+            }
+        };
+
+        if let Some(cached_global) = existing {
+            let local = v8::Local::new(scope, &cached_global);
+            return Some(v8::Local::extend_lifetime_unchecked::<
+                v8::Local<'s, v8::Module>,
+            >(local));
+        }
+
+        let src_text = src_opt?;
+        let code = v8::String::new(scope, &src_text)?;
+        let name = v8::String::new(scope, &resolved_url)?;
+        let origin = v8::ScriptOrigin::new(
+            scope,
+            name.into(),
+            0,
+            0,
+            false,
+            -1,
+            None,
+            false,
+            false,
+            true,
+            None,
+        );
+        let mut source = v8::script_compiler::Source::new(code, Some(&origin));
+        let compiled = v8::script_compiler::compile_module(scope, &mut source)?;
+        let compiled_hash = compiled.get_identity_hash().get();
+        let compiled_global = v8::Global::new(scope, compiled);
+        if let Some(slot) = scope.as_mut().get_slot_mut::<ModuleGraphSlot>() {
+            slot.url_by_identity_hash
+                .insert(compiled_hash, resolved_url.clone());
+            slot.compiled.insert(resolved_url, compiled_global);
+        }
         Some(v8::Local::extend_lifetime_unchecked::<
             v8::Local<'s, v8::Module>,
         >(compiled))

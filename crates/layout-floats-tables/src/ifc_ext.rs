@@ -582,7 +582,12 @@ pub fn layout_ifc_ext_at<T: TextMeasurer, C: IfcExtCallbacks>(
                             if is_ws_collapsible && prev_was_collapsible_ws {
                                 continue;
                             }
-                            let w = measurer.measure_advance(trailing_ws, style);
+                            let mut ws_style = style.clone();
+                            ws_style.white_space = WhiteSpaceMode::Pre;
+                            let mut w = measurer.measure_advance(trailing_ws, &ws_style);
+                            if w <= 0.01 && font_size_px > 0.0 {
+                                w = font_size_px * 0.28 * (trailing_ws.chars().count() as f32);
+                            }
                             atoms.push(Atom::Text {
                                 node: *node,
                                 text: trailing_ws.to_string(),

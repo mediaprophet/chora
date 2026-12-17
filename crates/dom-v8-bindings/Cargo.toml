@@ -18,7 +18,7 @@ css-layout-bridge = { path = "../css-layout-bridge" }
 css-selectors = { path = "../css-selectors" }
 dom-core = { path = "../dom-core" }
 encoding_rs = "0.8.44"
-etalon-core-remote-types = { path = "C:/github/etalon/etalon-core-remote-types" }
+etalon-core-remote-types = { path = "../../../etalon/etalon-core-remote-types" }
 host-capabilities = { path = "../host-capabilities" }
 layout-fc = { path = "../layout-fc" }
 mime = "0.3.18"

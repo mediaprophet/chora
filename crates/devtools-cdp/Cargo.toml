@@ -13,13 +13,13 @@ browser-abi = { path = "../browser-abi" }
 chromiumoxide_cdp = "0.9.1"
 css-cascade = { path = "../css-cascade" }
 dom-core = { path = "../dom-core" }
-etalon = { path = "C:/github/etalon/etalon", default-features = false, features = ["std", "wgsl", "noop", "vulkan", "dx12", "metal", "gles"] }
-etalon-types = { path = "C:/github/etalon/etalon-types", features = ["serde"] }
-gpu-command-profiler = { path = "C:/github/hypermedia-production/crates/gpu-command-profiler" }
+etalon = { path = "../../../etalon/etalon", default-features = false, features = ["std", "wgsl", "noop", "vulkan", "dx12", "metal", "gles"] }
+etalon-types = { path = "../../../etalon/etalon-types", features = ["serde"] }
+gpu-command-profiler = { path = "../../../hypermedia-production/crates/gpu-command-profiler" }
 host-capabilities = { path = "../host-capabilities" }
 js-v8-host = { path = "../js-v8-host" }
 layout-fc = { path = "../layout-fc" }
-prism = { path = "C:/github/etalon/prism", features = ["wgsl-in"] }
+prism = { path = "../../../etalon/prism", features = ["wgsl-in"] }
 net-http3 = { path = "../net-http3" }
 qualia-app-contract = { path = "../../../qualiaDB/crates/qualia-app-contract" }
 render-vello-etalon = { path = "../render-vello-etalon" }

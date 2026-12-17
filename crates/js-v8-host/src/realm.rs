@@ -39,6 +39,7 @@ impl RealmEntry {
             runtime.0.borrow_mut().clear_v8_handles();
             clear_promise_rejection_handles(isolate);
             let _ = isolate.remove_slot::<TemplateRegistry>();
+            let _ = isolate.remove_slot::<crate::v8_ffi::ModuleGraphSlot>();
             *context = None;
             let _ = isolate.remove_slot::<RealmRuntimeHandle>();
         });
@@ -112,6 +113,7 @@ impl JsV8Host {
 
         let global_ctx = owner.with_entered(|isolate| {
             install_promise_rejection_tracker(isolate);
+            crate::v8_ffi::register_import_meta_hook(isolate);
             isolate.set_slot(rt_handle.clone());
             v8::scope!(handle_scope, isolate);
             let context = v8::Context::new(handle_scope, Default::default());
@@ -189,6 +191,125 @@ impl JsV8Host {
     ) -> Result<usize, ScriptHostError> {
         self.with_realm_scope(realm, |scope, _| {
             EventLoopDriver::run_until_idle(scope, max_turns, virtual_advance)
+        })
+    }
+
+    /// Compiles, links, and evaluates an ES module (`<script type="module">`) with
+    /// `preloaded_modules` keyed by resolved URL (or bare specifier) and full `import.meta.url`
+    /// and top-level `await` support.
+    pub fn eval_module(
+        &mut self,
+        realm: ScriptRealmId,
+        module_url: &str,
+        source_utf8: &str,
+        preloaded_modules: BTreeMap<String, String>,
+    ) -> Result<ScriptEvalOutcome, ScriptHostError> {
+        let entry = self
+            .realms
+            .get_mut(&realm)
+            .ok_or(ScriptHostError::UnknownRealm(realm))?;
+        let ctx_global = entry
+            .context
+            .as_ref()
+            .ok_or(ScriptHostError::UnknownRealm(realm))?
+            .clone();
+
+        let root_url = module_url.to_string();
+        let src_owned = source_utf8.to_string();
+
+        let (eval_res, ticks_used) = entry.owner.run_with_watchdog(None, |isolate| {
+            isolate.set_slot(crate::v8_ffi::ModuleGraphSlot {
+                base_url: root_url.clone(),
+                sources: preloaded_modules,
+                url_by_identity_hash: BTreeMap::new(),
+                compiled: BTreeMap::new(),
+            });
+
+            v8::scope!(handle_scope, isolate);
+            let ctx = v8::Local::new(handle_scope, &ctx_global);
+            let ctx_scope = &mut v8::ContextScope::new(handle_scope, ctx);
+            v8::tc_scope!(try_catch, ctx_scope);
+
+            let Some(code) = v8::String::new(try_catch, &src_owned) else {
+                return (None, Some("failed to allocate module source".to_string()));
+            };
+            let res_name = v8::String::new(try_catch, &root_url)
+                .unwrap_or_else(|| v8::String::empty(try_catch));
+            let origin = v8::ScriptOrigin::new(
+                try_catch,
+                res_name.into(),
+                0,
+                0,
+                false,
+                -1,
+                None,
+                false,
+                false,
+                true,
+                None,
+            );
+            let mut source = v8::script_compiler::Source::new(code, Some(&origin));
+            let Some(module) = v8::script_compiler::compile_module(try_catch, &mut source) else {
+                return (None, Some(extract_try_catch_error(try_catch)));
+            };
+
+            let root_hash = module.get_identity_hash().get();
+            let root_global = v8::Global::new(try_catch, module);
+            if let Some(slot) = try_catch
+                .as_mut()
+                .get_slot_mut::<crate::v8_ffi::ModuleGraphSlot>()
+            {
+                slot.url_by_identity_hash.insert(root_hash, root_url.clone());
+                slot.compiled.insert(root_url.clone(), root_global);
+            }
+
+            if !module
+                .instantiate_module(try_catch, crate::v8_ffi::module_resolve_graph_trampoline)
+                .unwrap_or(false)
+            {
+                return (None, Some(extract_try_catch_error(try_catch)));
+            }
+
+            let Some(val) = module.evaluate(try_catch) else {
+                return (None, Some(extract_try_catch_error(try_catch)));
+            };
+
+            EventLoopDriver::perform_microtask_checkpoint(try_catch);
+            let _ = EventLoopDriver::run_until_idle(try_catch, 32, Duration::from_millis(16));
+            EventLoopDriver::perform_microtask_checkpoint(try_catch);
+
+            if let Ok(promise) = v8::Local::<v8::Promise>::try_from(val) {
+                for _ in 0..500 {
+                    if promise.state() != v8::PromiseState::Pending {
+                        break;
+                    }
+                    while crate::v8_ffi::pump_v8_platform(try_catch) {}
+                    EventLoopDriver::perform_microtask_checkpoint(try_catch);
+                    let _ = EventLoopDriver::run_until_idle(try_catch, 4, Duration::from_millis(4));
+                    if promise.state() == v8::PromiseState::Pending {
+                        std::thread::sleep(Duration::from_millis(2));
+                    }
+                }
+                if promise.state() == v8::PromiseState::Rejected {
+                    let err_val = promise.result(try_catch);
+                    return (None, Some(err_val.to_rust_string_lossy(try_catch)));
+                }
+            }
+
+            let value_json = if val.is_undefined() || val.is_promise() {
+                None
+            } else if let Some(json_str) = v8::json::stringify(try_catch, val) {
+                Some(json_str.to_rust_string_lossy(try_catch))
+            } else {
+                Some(val.to_rust_string_lossy(try_catch))
+            };
+            (value_json, None)
+        })?;
+
+        Ok(ScriptEvalOutcome {
+            value_json: eval_res.0,
+            exception: eval_res.1,
+            ticks_used,
         })
     }
 
@@ -494,5 +615,69 @@ mod tests {
         host.teardown_realm(r1).unwrap();
         assert_eq!(host.gc_collect(r1), Err(ScriptHostError::UnknownRealm(r1)));
         host.teardown_realm(r2).unwrap();
+    }
+
+    #[test]
+    fn es_module_graph_import_meta_and_wasm_streaming_work() {
+        let mut host = JsV8Host::new();
+        let realm = host
+            .create_realm(test_config("https://webizen.au/index.html"))
+            .unwrap();
+
+        let mut modules = BTreeMap::new();
+        modules.insert(
+            "https://webizen.au/pkg/helper.js".to_string(),
+            r#"
+            export const metaUrl = import.meta.url;
+            export async function runWasmAdd() {
+                // Minimal valid WASM binary exporting add(i32, i32) -> i32
+                const wasmBytes = new Uint8Array([
+                    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+                    0x01, 0x07, 0x01, 0x60, 0x02, 0x7f, 0x7f, 0x01, 0x7f,
+                    0x03, 0x02, 0x01, 0x00,
+                    0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00,
+                    0x0a, 0x09, 0x01, 0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6a, 0x0b
+                ]);
+                const resp = new Response(wasmBytes, {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/wasm' }
+                });
+                const { instance } = await WebAssembly.instantiateStreaming(Promise.resolve(resp), {});
+                return instance.exports.add(40, 2);
+            }
+            "#
+            .to_string(),
+        );
+
+        let entry_src = r#"
+            import { metaUrl, runWasmAdd } from '/pkg/helper.js';
+            const sum = await runWasmAdd();
+            globalThis.__modResult = { metaUrl, sum };
+        "#;
+
+        let outcome = host
+            .eval_module(realm, "https://webizen.au/index.html", entry_src, modules)
+            .unwrap();
+        assert!(
+            outcome.exception.is_none(),
+            "unexpected ES module exception: {:?}",
+            outcome.exception
+        );
+
+        let check = host
+            .eval_source(ScriptEvalRequest {
+                realm,
+                source_name: "check.js".to_string(),
+                source_utf8: "globalThis.__modResult".to_string(),
+            })
+            .unwrap();
+        assert!(check.exception.is_none());
+        let json = check.value_json.expect("expected __modResult JSON");
+        assert!(
+            json.contains("https://webizen.au/pkg/helper.js") && json.contains("\"sum\":42"),
+            "unexpected __modResult: {json}"
+        );
+
+        host.teardown_realm(realm).unwrap();
     }
 }

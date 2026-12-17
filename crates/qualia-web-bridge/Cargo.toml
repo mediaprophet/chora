@@ -25,5 +25,5 @@ subtle = "2.6.1"
 thiserror.workspace = true
 url = "2.5.9"
 vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
-work-graph = { path = "C:/github/qualiaDB/crates/work-graph" }
+work-graph = { path = "../../../qualiaDB/crates/work-graph" }
 zeroize = { version = "1.9.2", features = ["derive"] }
